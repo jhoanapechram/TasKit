@@ -5,3 +5,44 @@
 
 html, body, #root { height: 100%; }
 body { @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased; }
+
+/* ---- Fase 3: animaciones de completar ---- */
+@keyframes check-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+@keyframes check-draw { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes ring-out {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.4); opacity: 0; }
+}
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes row-glow {
+  0% { background-color: color-mix(in srgb, var(--area) 22%, transparent); }
+  100% { background-color: transparent; }
+}
+
+.check-pop { animation: check-pop 380ms cubic-bezier(.3,1.6,.5,1); }
+.check-draw { stroke-dasharray: 14; animation: check-draw 280ms ease-out 80ms both; }
+.ring-out { animation: ring-out 500ms ease-out forwards; }
+.row-in { animation: row-in 220ms ease-out; }
+.row-glow { animation: row-glow 900ms ease-out; }
+
+/* Tachado que se dibuja de izquierda a derecha */
+.strike { position: relative; transition: color 300ms; }
+.strike::after {
+  content: ''; position: absolute; left: 0; top: 50%; height: 1.5px; width: 100%;
+  background: currentColor; transform: scaleX(0); transform-origin: left;
+  transition: transform 350ms ease-out;
+}
+.strike.is-done::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .check-pop, .check-draw, .ring-out, .row-in, .row-glow { animation: none; }
+  .strike::after { transition: none; }
+}

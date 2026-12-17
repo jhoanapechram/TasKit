@@ -8,6 +8,10 @@ import { useTheme } from '../lib/useTheme'
 import { ThemeToggle } from './ThemeToggle'
 import { DisclosureButton } from './Disclosure'
 import { Calendar } from './Calendar'
+import { TaskRow } from './TaskRow'
+import { MuteToggle } from './MuteToggle'
+import { playAdd, playAllDone, playComplete, playUncheck } from '../lib/sound'
+import { celebrate } from '../lib/confetti'
 
 const AREA_COLORS = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6']
 const PRIORITY_LABEL = ['Baja', 'Media', 'Alta'] as const
@@ -42,6 +46,9 @@ export function Workspace({ session }: { session: Session }) {
   const [calOpen, setCalOpen] = usePersisted('taskit-cal-open', false)
   const [refreshKey, setRefreshKey] = useState(0)
   const bump = () => setRefreshKey((k) => k + 1)
+  // Tareas recién completadas: se quedan en su sitio un momento antes de bajar
+  const [settling, setSettling] = useState<Set<string>>(new Set())
+  const [newIds, setNewIds] = useState<Set<string>>(new Set())
 
   const meta = session.user.user_metadata as { avatar_url?: string; full_name?: string; name?: string }
   const displayName = meta.full_name ?? meta.name ?? session.user.email ?? '?'
@@ -95,6 +102,8 @@ export function Workspace({ session }: { session: Session }) {
     try {
       const t = await db.createTask({ area_id: activeId, title, due_date: due || null, priority })
       setTasks([...tasks, t])
+      setNewIds(new Set([t.id]))
+      playAdd()
       bump()
       setNewTask('')
       setDue('')
@@ -103,7 +112,17 @@ export function Workspace({ session }: { session: Session }) {
 
   async function toggle(t: Task) {
     const done = !t.done
-    setTasks(tasks.map((x) => (x.id === t.id ? { ...x, done } : x))) // respuesta instantánea
+    const next = tasks.map((x) => (x.id === t.id ? { ...x, done } : x))
+    setTasks(next) // respuesta instantánea
+    if (done) {
+      const allDone = next.length > 1 && next.every((x) => x.done)
+      if (allDone) {
+        playAllDone()
+        setTimeout(() => celebrate([active?.color ?? '#6366f1', '#f59e0b', '#ec4899', '#10b981', '#0ea5e9']), 250)
+      } else playComplete()
+      setSettling((s) => new Set(s).add(t.id))
+      setTimeout(() => setSettling((s) => { const n = new Set(s); n.delete(t.id); return n }), 900)
+    } else playUncheck()
     try { await db.setTaskDone(t.id, done); bump() } catch (e) {
       setTasks(tasks)
       fail(e)
@@ -121,6 +140,8 @@ export function Workspace({ session }: { session: Session }) {
   const active = areas.find((a) => a.id === activeId)
   const pending = tasks.filter((t) => !t.done)
   const done = tasks.filter((t) => t.done)
+  const ordered = [...tasks.filter((t) => !t.done || settling.has(t.id)), ...tasks.filter((t) => t.done && !settling.has(t.id))]
+  const progress = tasks.length ? done.length / tasks.length : 0
 
   return (
     <div className="min-h-full flex flex-col md:flex-row transition-colors duration-300">
@@ -169,7 +190,10 @@ export function Workspace({ session }: { session: Session }) {
             <DisclosureButton open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label="open chart" />
           </div>
           <div className="flex flex-col items-end gap-6">
-            <ThemeToggle theme={theme} onChange={setTheme} />
+            <div className="flex items-center gap-2">
+              <MuteToggle />
+              <ThemeToggle theme={theme} onChange={setTheme} />
+            </div>
             <DisclosureButton open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" side="right" />
           </div>
         </header>
@@ -191,6 +215,17 @@ export function Workspace({ session }: { session: Session }) {
                     </span>
                   </div>
 
+                  {tasks.length > 0 && (
+                    <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden" role="progressbar"
+                      aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                      <div className="h-full rounded-full transition-[width] duration-700 ease-[cubic-bezier(.3,1.4,.5,1)]"
+                        style={{ width: `${progress * 100}%`, background: active.color }} />
+                    </div>
+                  )}
+                  {tasks.length > 1 && done.length === tasks.length && (
+                    <p className="row-in text-sm text-neutral-500">¡Área al día! 🎉</p>
+                  )}
+
                   <form onSubmit={addTask} className="flex flex-wrap gap-2">
                     <input value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea…"
                       className="flex-1 min-w-48 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 outline-none focus:border-neutral-500" />
@@ -206,24 +241,9 @@ export function Workspace({ session }: { session: Session }) {
                   </form>
 
                   <ul className="space-y-1">
-                    {[...pending, ...done].map((t) => (
-                      <li key={t.id} className="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-neutral-100/60 dark:hover:bg-neutral-900">
-                        <button onClick={() => toggle(t)} aria-label={t.done ? 'Marcar pendiente' : 'Completar'}
-                          className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center transition-colors ${
-                            t.done ? 'bg-neutral-900 border-neutral-900 dark:bg-neutral-100 dark:border-neutral-100' : 'border-neutral-400'
-                          }`}>
-                          {t.done && (
-                            <svg viewBox="0 0 12 12" className="h-3 w-3 text-white dark:text-neutral-900">
-                              <path d="M2.5 6.5 L5 9 L9.5 3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                            </svg>
-                          )}
-                        </button>
-                        <span className={`flex-1 ${t.done ? 'line-through text-neutral-400' : ''}`}>{t.title}</span>
-                        {t.due_date && <span className="text-xs text-neutral-500">{t.due_date.slice(5).split('-').reverse().join('/')}</span>}
-                        {t.priority === 2 && !t.done && <span className="text-xs text-red-500">alta</span>}
-                        <button onClick={() => removeTask(t)} aria-label="Borrar tarea"
-                          className="opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-red-500">×</button>
-                      </li>
+                    {ordered.map((t) => (
+                      <TaskRow key={t.id} task={t} color={active.color} isNew={newIds.has(t.id)}
+                        onToggle={toggle} onRemove={removeTask} />
                     ))}
                   </ul>
                 </div>
