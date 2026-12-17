@@ -44,3 +44,21 @@ create policy "tareas propias" on public.tasks
     user_id = (select auth.uid())
     and exists (select 1 from public.areas a where a.id = area_id and a.user_id = (select auth.uid()))
   );
+
+-- ---------------------------------------------------------------
+-- v2 (rediseño): tipos de actividad, hora y actividades sin área.
+-- Ejecuta este bloque si ya habías creado las tablas antes.
+-- ---------------------------------------------------------------
+alter table public.tasks add column if not exists kind text not null default 'task'
+  check (kind in ('task', 'deadline', 'event', 'reminder'));
+alter table public.tasks add column if not exists due_time text;
+alter table public.tasks alter column area_id drop not null;
+
+drop policy if exists "tareas propias" on public.tasks;
+create policy "tareas propias" on public.tasks
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and (area_id is null or exists (select 1 from public.areas a where a.id = area_id and a.user_id = (select auth.uid())))
+  );

@@ -1,50 +1,59 @@
-# Taskit · Sistema de diseño
+# TasKit · Sistema de diseño "Washi"
 
-Fuente de verdad para cualquier pantalla nueva. Estilo: **ilustrado, colorido y juguetón (pero ordenado) + micro-interacciones**, con **Kit** (gatito naranja) como identidad.
+Minimalismo japonés contemporáneo: papel washi, tinta sumi y un solo sello bermellón (shu). Calma, orden, mucho espacio y jerarquía tipográfica clara. Kit, el gatito, es la identidad.
 
-## Layout (boceto original)
-- Izquierda: lista de áreas (punto de color + nombre), separada por una **línea vertical** fina (`bg-line`).
-- Arriba: avatar circular, saludo grande ("Good morning!"), disclosure `▷ open chart`.
-- Arriba a la derecha: silencio + píldora **sol | luna**; debajo `open calendar ◁`.
-- Contenedor `max-w-6xl`, padding 24px móvil / 56px escritorio. En móvil las áreas pasan a una fila horizontal.
+## Principios
+1. **Un acento.** El bermellón marca lo importante (hoy, vencido, marca, acción). Nada más compite.
+2. **Ma (間), el espacio.** El aire separa; usar bordes de 1px solo cuando el espacio no basta. Sin sombras salvo en capas flotantes.
+3. **Dos voces.** Serif mincho para títulos y números; gótica limpia para la interfaz.
+4. **Calendario como centro.** Toda actividad con fecha vive en el calendario y se puede completar o editar desde ahí.
+5. **Calma viva.** Movimiento corto y suave; sonidos opcionales y discretos.
 
-## Kit, la mascota
-- Gatito naranja atigrado estilo cartoon (contorno marrón, pecho crema, mejillas rosadas) dibujado en SVG (`src/components/Kit.tsx`); cabecita como logo junto a "Tas**Kit**" (Kit en coral).
-- Estados: `calm` (parpadea), `happy` (ojos ^ ^, cola rápida; 3 h después de completar o todo al día), `celebrate` (salta y suelta corazones al completar), `sad` (orejas caídas, cejas tristes y lágrima; 12 h sin cambios con tareas pendientes).
-- Siempre con burbuja de texto corta y amable. Kit## Escena del encabezado
-- El saludo vive dentro de una tarjeta-paisaje (`HeroScene.tsx`): cielo en degradado, sol (día) o luna con estrellas (noche), nubes que flotan y colinas verdes. Kit se sienta sobre la colina con su burbuja.
-- Botones sobre el paisaje: píldoras blancas translúcidas con sombra suave.
+## Arquitectura
+- **Inicio** (boceto original): avatar, fecha, saludo, resumen; Kit con burbuja; `▷ open chart` (pendientes, hechas en la semana, próxima entrega, avance por área) y `open calendar ◁` (mini calendario + agenda del día). Debajo: **Hoy** (incluye vencidas) y **Próximos 7 días**.
+- **Calendario**: Mes (actividades dentro de cada día), Semana (7 columnas), Día (agenda). Panel lateral del día seleccionado con alta rápida. Filtros por tipo. Navegación ‹ Hoy ›.
+- **Tareas**: tabla Estado · Actividad · Tipo · Área · Fecha límite · Días restantes; filtros, búsqueda, orden, recuento.
+- **Áreas**: tarjetas con avance y próxima fecha; detalle con nombre editable, color, lista, hechas plegables, borrar con confirmación.
+- **Navegación**: barra lateral (escritorio 248px; tablet riel de 76px), barra inferior con botón + en móvil. Barra superior: título, `Nueva (N)`, sonido, píldora día/noche.
+
+## Modelo
+Actividad = `task` (Tarea, cuadrado) · `deadline` (Entrega, rombo bermellón) · `event` (Evento, círculo índigo) · `reminder` (Recordatorio, anillo kincha). Forma + color, nunca solo color.
 
 ## Color (tokens en `src/index.css`)
 | Token | Día | Noche | Uso |
 |---|---|---|---|
-| `paper` | #f6f3ee | #121430 | fondo |
-| `panel` | #ffffff | #1c1f42 | tarjetas `rounded-[28px]` + `shadow-soft` |
-| `surface` | #f1ede6 | #262a52 | campos, hover |
-| `muted` | #5f6378 | #b3b7d6 | texto secundario (≥4.5:1) |
-| `ink` | #1f2340 | #f2f3fb | azul marino: texto y botón principal |
-| `accent` | #ff7a45 | #ff8a5b | naranja: nombre, hoy, % |
-| `sun` | #ffb547 | #ffe08a | sol/luna, píldora de día |
+| `paper` | #f6f3ed | #131312 | fondo washi (textura de puntos 2.5%) |
+| `panel` | #fbfaf7 | #1a1a18 | tarjetas |
+| `surface` | #eeeae2 | #23221f | hover, seleccionado |
+| `line` / `line-strong` | #e2ddd3 / #cfc8bb | #2c2b28 / #3b3935 | hilos |
+| `muted` | #6b665d | #a39e94 | texto secundario (≥4.5:1) |
+| `ink` | #1e1d1b | #ebe7de | sumi: texto, botón principal |
+| `accent` / `accent-ink` | #c4472d / #a63a23 | #e0644a / #ee8a73 | shu: hoy, vencido, marca. `accent-ink` para texto |
 
-Áreas (cada una con cuadrito de color e inicial): `#ff7a45 #5cb85c #4aa8f0 #8b7cf6 #f5b82e #ef5d8f`.
+Áreas (colores tradicionales, orden fijo, validado para daltonismo con etiquetas directas): Shu #c4472d · Ai #3a64a0 · Kincha #b8893b · Fuji #7a5fae · Matcha #5f8c3e · Sakura #cc6f7c · Sora #3b8fb0.
 
 ## Tipografía
-- Títulos: **Fredoka** (redondeada). Interfaz: **Nunito** (redondeada, legible). Autoalojadas con @fontsource.
-- Saludo 40–54px "Good morning,<br>**Nombre!**" (nombre en naranja). Títulos de tarjeta 24px. Texto 15–16px semibold.
+- **Shippori Mincho B1** 500/600: saludo (42–58px), títulos (18–28px), números grandes.
+- **Zen Kaku Gothic New** 400/500/700: interfaz 15px, meta 12–13px.
+- `.eyebrow`: 11px, mayúsculas, tracking .18em, `muted`. `tabular-nums` en fechas y cifras.
 
-## Forma y espaciado
-- Tarjetas `rounded-[28px]`, encabezado `rounded-[32px]`, campos y botones en píldora, chips de fecha/prioridad.
-- Filas de tarea como mini-tarjetas con borde de 2px. Objetivos táctiles ≥ 44px.
+## Forma
+- Radios: tarjetas 16px, controles 10px, píldoras 999px, casillas 7px (tareas/entregas) o círculo (eventos/recordatorios).
+- Objetivos táctiles ≥ 40–44px. Escala de 4px.
 
-ctiles ≥ 44px.
+## Movimiento (ease `cubic-bezier(.22,1,.36,1)`)
+- Cambio de vista: fade + 6px, 320ms; listas escalonadas 40ms.
+- Paneles plegables (`.expand`): alto 420ms.
+- Modal 260ms; en móvil hoja inferior 320ms. Avisos 260ms, se cierran solos (3–5s), con Deshacer al borrar.
+- Fecha seleccionada: círculo que aparece 240ms.
+- Completar: casilla rebota, onda de tinta, trazo del check, tachado que se dibuja; Kit salta y caen pétalos de sakura.
+- Carga: skeleton con brillo. `prefers-reduced-motion` lo apaga todo.
 
-## Movimiento
-- Micro-interacciones 150–300ms `ease-out`; solo `transform`/`opacity`/colores.
-- Completar tarea: rebote del check, onda, trazo del check, confeti pequeño, tachado animado, sonido; la fila baja a "hechas" tras ~900ms.
-- Área completa: acorde + confeti grande.
-- Todo se apaga con `prefers-reduced-motion`. Sonido silenciable y recordado.
+## Sonido (Web Audio, opcional, recordado)
+Completar: campanita "rin" · Guardar: toque de madera · Desmarcar/borrar: nota grave breve · Todo listo: dos campanitas.
 
-## Accesibilidad
-- `:focus-visible` con anillo `accent`. `aria-label` en botones de solo icono. Labels (`sr-only`) en todos los campos.
-- Sin emojis como iconos: SVG de trazo 1.75px, 18–24px.
-- Probar siempre día y noche, a 375px y 1280px.
+## Kit
+Silueta de tinta con pecho crema (`--kit-body`, `--kit-belly`). Estados: tranquilo (parpadea), feliz (ojos ^ ^, 3 h tras completar o todo al día), celebrando, triste (12 h sin cambios con pendientes). Logo: sello hanko bermellón con la cara de Kit.
+
+## Checklist antes de publicar
+Contraste AA · foco visible · labels en todos los campos · iconos SVG (sin emojis) · día y noche · 390 / 900 / 1440px · `npm run build` y `npm run lint` sin avisos.
