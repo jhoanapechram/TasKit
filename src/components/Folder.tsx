@@ -4,7 +4,7 @@ import { folderPaper, code } from '../lib/folder'
 /** Carpeta de pie (archivero): pestaña arriba a la derecha, nombre vertical, avance abajo */
 export function FolderCard({ area, index, pct, pending }: { area: Area; index: number; pct: number; pending: number }) {
   return (
-    <span className="folder-shape relative block h-full w-full" style={{ background: folderPaper(area.color) }}>
+    <span className="folder-shape relative block h-full w-full" style={{ background: folderPaper(area.color, 115) }}>
       <span aria-hidden className="folder-grain absolute inset-0" />
       <span className="absolute left-3 top-[7px] code text-[10px] text-[#2b1f28]/70">{code(index)}</span>
       <span className="absolute left-4 top-12 bottom-24 font-display text-[20px] font-extrabold uppercase leading-none sm:text-[24px] text-[#2b1f28] [writing-mode:vertical-rl] line-clamp-1">{area.name}</span>
