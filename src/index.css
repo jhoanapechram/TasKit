@@ -403,3 +403,33 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .navtab.is-on::after { content: ""; position: absolute; right: 22px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--paper); }
 @media (max-width: 1023px) { .navtab.is-on { clip-path: none; border-radius: 8px; } .navtab.is-on::after { display: none; } }
 @media (max-width: 639px) { .sheet-tab { left: 8px; padding: 5px 8px 3px; font-size: 10px; } }
+
+/* ============ Carpetas verticales a pantalla completa (como la foto) ============ */
+:root:not(.dark) { --paper: #e7e1d1; --panel: #f4f0e6; --surface: #ebe5d7; --bg-image: none; }
+.cabinet-shell { background: #2a2926; }
+.cab { position: relative; flex: 0 0 96px; min-width: 0; margin-left: -10px; transition: flex-grow 620ms cubic-bezier(.22,1,.36,1), flex-basis 620ms cubic-bezier(.22,1,.36,1);
+  filter: drop-shadow(-8px 0 14px rgb(0 0 0 / .28)); }
+.cab.is-open { flex: 1 1 0; }
+.cab-body { position: relative; background: var(--paper); clip-path: polygon(0 0, calc(100% - 300px) 0, calc(100% - 280px) 22px, 100% 22px, 100% 100%, 0 100%); padding-top: 22px; }
+.cab-body::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.dark .cab-body::before { mix-blend-mode: screen; opacity: .2; }
+.cab-tab { position: absolute; top: 4px; left: 16px; z-index: 31; color: var(--muted); }
+.cab-strip { position: relative; display: block; height: 100%; background: var(--strip); color: var(--strip-ink);
+  clip-path: polygon(0 56px, 30% 56px, 42% 0, 100% 0, 100% 100%, 0 100%); transition: filter 200ms, transform 300ms var(--ease-out-soft); }
+.cab-strip::before { content: ""; position: absolute; inset: 0; opacity: .6; mix-blend-mode: multiply; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.cab-strip:hover { filter: brightness(1.06); }
+.cab-strip:focus-visible { outline-offset: -6px; }
+.cab-strip-tab { position: absolute; top: 10px; right: 10px; writing-mode: vertical-rl; font-size: 10px; max-height: 260px; overflow: hidden; }
+.cab-strip-name { position: absolute; top: 300px; left: 50%; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl;
+  font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+.dark .cab-strip { filter: brightness(.72) saturate(.9); }
+.dark .cab-strip:hover { filter: brightness(.82); }
+.cab-brand { background: #8c8877; color: #22211e; margin-right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+.dark .cab-brand { background: #4c4a40; color: #ece6da; }
+/* En escritorio la animación es la de las carpetas, no la de la página */
+@media (min-width: 768px) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+.brand-title { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; line-height: .8; letter-spacing: -.03em;
+  font-size: clamp(36px, calc((100vh - 230px) / 11.5), 84px); }
