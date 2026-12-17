@@ -11,8 +11,7 @@ import { btn } from '../lib/styles'
 const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: { name: 'home' }, label: 'Inicio', icon: 'home' },
   { route: { name: 'calendar' }, label: 'Calendario', icon: 'calendar' },
-  { route: { name: 'tasks' }, label: 'Tareas', icon: 'list' },
-  { route: { name: 'areas' }, label: 'Áreas', icon: 'layers' },
+  { route: { name: 'areas' }, label: 'Áreas', icon: 'folder' },
 ]
 const isActive = (cur: Route, r: Route) => cur.name === r.name || (r.name === 'areas' && cur.name === 'area')
 
@@ -120,10 +119,10 @@ function Sidebar({ route }: { route: Route }) {
 
 function TabBar({ route }: { route: Route }) {
   const { openEditor } = useStore()
-  const tabs = [NAV[0], NAV[1], null, NAV[2], NAV[3]]
+  const tabs = [NAV[0], NAV[1], null, NAV[2]]
   return (
     <nav aria-label="Navegación" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden">
-      <div className="grid h-16 grid-cols-5">
+      <div className="grid h-16 grid-cols-4">
         {tabs.map((n, i) => n ? (
           <a key={n.label} href={href(n.route)} aria-current={isActive(route, n.route) ? 'page' : undefined}
             className={`flex flex-col items-center justify-center gap-0.5 text-[13px] ${isActive(route, n.route) ? 'font-semibold text-title' : 'text-muted'}`}>
