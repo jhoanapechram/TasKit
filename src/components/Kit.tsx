@@ -1,105 +1,128 @@
-// Kit, el gatito de TasKit. Dibujo original en SVG.
+// Kit, el gatito de TasKit. Ilustración original en SVG.
+import { useId } from 'react'
+
 export type Mood = 'happy' | 'calm' | 'sad' | 'celebrate'
 
-const INK = 'var(--ink)'
-const FUR = 'var(--kit-fur)'
-const STRIPE = 'var(--kit-stripe)'
-const BLUSH = 'var(--kit-blush)'
+const L = 'var(--kit-line)'
 
-export function Kit({ mood, size = 160, className = '' }: { mood: Mood; size?: number; className?: string }) {
+export function Kit({ mood, size = 180, className = '' }: { mood: Mood; size?: number; className?: string }) {
+  const uid = useId().replace(/:/g, '')
+  const fur = `fur-${uid}`
+  const shade = `shade-${uid}`
   const happy = mood === 'happy' || mood === 'celebrate'
   const sad = mood === 'sad'
   return (
-    <svg viewBox="0 0 160 160" width={size} height={size} role="img"
+    <svg viewBox="0 0 200 200" width={size} height={size} role="img"
       aria-label={sad ? 'Kit está triste' : happy ? 'Kit está feliz' : 'Kit está tranquilo'}
       className={`kit kit-${mood} overflow-visible ${className}`}>
-      <ellipse cx="80" cy="150" rx="44" ry="5" fill={INK} opacity="0.08" className="kit-shadow" />
+      <defs>
+        <radialGradient id={fur} cx="40%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#ffc788" />
+          <stop offset=".6" stopColor="var(--kit-fur)" />
+          <stop offset="1" stopColor="var(--kit-fur-dark)" />
+        </radialGradient>
+        <linearGradient id={shade} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity=".12" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      <ellipse className="kit-shadow" cx="100" cy="193" rx="54" ry="7" fill="#000" opacity=".14" />
 
       <g className="kit-jump">
         {/* cola */}
-        <path className="kit-tail" d="M112 132 C 140 128, 146 100, 134 84 C 130 79, 124 82, 128 88 C 136 100, 130 118, 110 122"
-          fill={FUR} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <g className="kit-tail">
+          <path d="M136 176 C 176 172, 186 130, 164 108" fill="none" stroke={L} strokeWidth="22" strokeLinecap="round" />
+          <path d="M136 176 C 176 172, 186 130, 164 108" fill="none" stroke="var(--kit-fur)" strokeWidth="14" strokeLinecap="round" />
+          <path d="M170 150 l10 2 M175 130 l9 -2" stroke="var(--kit-stripe)" strokeWidth="5" strokeLinecap="round" />
+        </g>
 
         {/* cuerpo */}
         <g className="kit-body">
-          <path d="M44 146 C 40 112, 56 92, 80 92 C 104 92, 120 112, 116 146 Z" fill={FUR} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M66 104 C 72 112, 88 112, 94 104" fill="none" stroke={STRIPE} strokeWidth="3" strokeLinecap="round" opacity=".6" />
-          <ellipse cx="66" cy="145" rx="10" ry="6" fill={FUR} stroke={INK} strokeWidth="3" />
-          <ellipse cx="94" cy="145" rx="10" ry="6" fill={FUR} stroke={INK} strokeWidth="3" />
+          <path d="M56 188 C 50 142, 70 120, 100 120 C 130 120, 150 142, 144 188 Z" fill={`url(#${fur})`} stroke={L} strokeWidth="4" strokeLinejoin="round" />
+          <ellipse cx="100" cy="160" rx="24" ry="26" fill="var(--kit-cream)" />
+          <path d="M60 150 h10 M58 164 h10 M140 150 h-10 M142 164 h-10" stroke="var(--kit-stripe)" strokeWidth="5" strokeLinecap="round" />
+          <ellipse cx="78" cy="188" rx="15" ry="9" fill="var(--kit-cream)" stroke={L} strokeWidth="4" />
+          <ellipse cx="122" cy="188" rx="15" ry="9" fill="var(--kit-cream)" stroke={L} strokeWidth="4" />
+          <path d="M74 186 v4 M82 186 v4 M118 186 v4 M126 186 v4" stroke={L} strokeWidth="2" strokeLinecap="round" opacity=".5" />
         </g>
 
         {/* cabeza */}
         <g className="kit-head">
+          <ellipse cx="100" cy="128" rx="44" ry="8" fill={`url(#${shade})`} />
           <g className="kit-ear-l">
-            <path d="M46 56 L50 18 L78 40 Z" fill={FUR} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-            <path d="M53 44 L55 28 L67 38 Z" fill={BLUSH} />
+            <path d="M46 78 L50 22 L94 52 Z" fill={`url(#${fur})`} stroke={L} strokeWidth="4" strokeLinejoin="round" />
+            <path d="M57 62 L59 38 L80 52 Z" fill="var(--kit-blush)" />
           </g>
           <g className="kit-ear-r">
-            <path d="M114 56 L110 18 L82 40 Z" fill={FUR} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-            <path d="M107 44 L105 28 L93 38 Z" fill={BLUSH} />
+            <path d="M154 78 L150 22 L106 52 Z" fill={`url(#${fur})`} stroke={L} strokeWidth="4" strokeLinejoin="round" />
+            <path d="M143 62 L141 38 L120 52 Z" fill="var(--kit-blush)" />
           </g>
-          <ellipse cx="80" cy="64" rx="42" ry="34" fill={FUR} stroke={INK} strokeWidth="3" />
-          {/* rayitas */}
-          <path d="M72 34 v8 M80 32 v10 M88 34 v8" stroke={STRIPE} strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="100" cy="86" rx="60" ry="46" fill={`url(#${fur})`} stroke={L} strokeWidth="4" />
+          <path d="M90 42 q3 8 0 15 M100 40 v18 M110 42 q-3 8 0 15" stroke="var(--kit-stripe)" strokeWidth="5" strokeLinecap="round" fill="none" />
+          <path d="M42 84 h11 M43 95 h9 M158 84 h-11 M157 95 h-9" stroke="var(--kit-stripe)" strokeWidth="5" strokeLinecap="round" />
+          <ellipse cx="100" cy="106" rx="24" ry="16" fill="var(--kit-cream)" />
 
           {/* ojos */}
           {happy && (
-            <g fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round">
-              <path d="M56 66 Q63 56 70 66" />
-              <path d="M90 66 Q97 56 104 66" />
+            <g fill="none" stroke={L} strokeWidth="5.5" strokeLinecap="round">
+              <path d="M66 88 Q77 73 88 88" />
+              <path d="M112 88 Q123 73 134 88" />
             </g>
           )}
           {mood === 'calm' && (
-            <g className="kit-blink" fill={INK}>
-              <ellipse cx="63" cy="63" rx="5" ry="6" />
-              <ellipse cx="97" cy="63" rx="5" ry="6" />
-              <circle cx="65" cy="61" r="1.6" fill="#fff" />
-              <circle cx="99" cy="61" r="1.6" fill="#fff" />
+            <g className="kit-blink">
+              <ellipse cx="77" cy="84" rx="9" ry="11" fill={L} />
+              <ellipse cx="123" cy="84" rx="9" ry="11" fill={L} />
+              <circle cx="80" cy="79" r="3.6" fill="#fff" />
+              <circle cx="126" cy="79" r="3.6" fill="#fff" />
+              <circle cx="74" cy="89" r="1.8" fill="#fff" />
+              <circle cx="120" cy="89" r="1.8" fill="#fff" />
             </g>
           )}
           {sad && (
             <g>
-              <g fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round">
-                <path d="M53 58 Q60 52 68 51" />
-                <path d="M107 58 Q100 52 92 51" />
+              <g fill="none" stroke={L} strokeWidth="4.5" strokeLinecap="round">
+                <path d="M64 70 Q72 62 86 62" />
+                <path d="M136 70 Q128 62 114 62" />
               </g>
-              <g fill={INK}>
-                <path d="M57 64 a6 6 0 0 0 12 0 Z" />
-                <path d="M91 64 a6 6 0 0 0 12 0 Z" />
-              </g>
-              <path className="kit-tear" d="M60 72 q-3 5 0 7 q3 -2 0 -7" fill="#7fb2d9" />
+              <ellipse cx="77" cy="88" rx="8" ry="9" fill={L} />
+              <ellipse cx="123" cy="88" rx="8" ry="9" fill={L} />
+              <circle cx="79" cy="85" r="3.5" fill="#fff" />
+              <circle cx="125" cy="85" r="3.5" fill="#fff" />
+              <path className="kit-tear" d="M68 98 q-5 8 0 11 q5 -3 0 -11" fill="#7cc4f5" stroke={L} strokeWidth="1.5" />
             </g>
           )}
 
-          {/* mejillas */}
           {!sad && (
-            <g fill={BLUSH} opacity=".7">
-              <ellipse cx="52" cy="76" rx="6" ry="3.5" />
-              <ellipse cx="108" cy="76" rx="6" ry="3.5" />
+            <g fill="var(--kit-blush)" opacity=".85">
+              <ellipse cx="60" cy="104" rx="10" ry="6" />
+              <ellipse cx="140" cy="104" rx="10" ry="6" />
             </g>
           )}
 
-          {/* nariz y boca */}
-          <path d="M76 72 h8 l-4 4 Z" fill={BLUSH} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-          <g fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            {happy && <path d="M72 78 Q76 86 80 78 Q84 86 88 78" />}
-            {mood === 'calm' && <path d="M74 79 Q77 82 80 79 Q83 82 86 79" />}
-            {sad && <path d="M73 85 Q80 79 87 85" />}
-          </g>
+          <path d="M93 98 h14 l-7 7 Z" fill="var(--kit-blush)" stroke={L} strokeWidth="3" strokeLinejoin="round" />
+          {happy && (
+            <g>
+              <path d="M86 108 Q100 128 114 108 Z" fill="#b8423a" stroke={L} strokeWidth="3" strokeLinejoin="round" />
+              <path d="M93 116 Q100 112 107 116 Q104 122 100 122 Q96 122 93 116 Z" fill="#ff8f8f" />
+            </g>
+          )}
+          {mood === 'calm' && <path d="M88 110 Q94 116 100 110 Q106 116 112 110" fill="none" stroke={L} strokeWidth="3.5" strokeLinecap="round" />}
+          {sad && <path d="M88 118 Q100 108 112 118" fill="none" stroke={L} strokeWidth="3.5" strokeLinecap="round" />}
 
-          {/* bigotes */}
-          <g stroke={INK} strokeWidth="1.75" strokeLinecap="round" opacity=".55">
-            <path d="M40 70 L28 67 M40 76 L27 78" />
-            <path d="M120 70 L132 67 M120 76 L133 78" />
+          <g stroke={L} strokeWidth="2.5" strokeLinecap="round" opacity=".6">
+            <path d="M46 102 L26 98 M46 110 L27 114" />
+            <path d="M154 102 L174 98 M154 110 L173 114" />
           </g>
         </g>
       </g>
 
       {mood === 'celebrate' && (
-        <g className="kit-hearts" fill="var(--accent)">
-          <path className="kit-heart h1" d="M24 40 c-4 -6 -12 -2 -8 4 l8 8 l8 -8 c4 -6 -4 -10 -8 -4 z" />
-          <path className="kit-heart h2" d="M136 30 c-3 -5 -10 -2 -7 3 l7 7 l7 -7 c3 -5 -4 -8 -7 -3 z" />
-          <path className="kit-heart h3" d="M140 70 c-2 -4 -7 -1 -5 2 l5 5 l5 -5 c2 -3 -3 -6 -5 -2 z" />
+        <g className="kit-hearts" fill="var(--accent)" stroke={L} strokeWidth="2">
+          <path className="kit-heart h1" d="M22 50 c-5 -8 -16 -3 -11 5 l11 11 l11 -11 c5 -8 -6 -13 -11 -5 z" />
+          <path className="kit-heart h2" d="M178 38 c-4 -6 -13 -2 -9 4 l9 9 l9 -9 c4 -6 -5 -10 -9 -4 z" />
+          <path className="kit-heart h3" d="M184 88 c-3 -5 -9 -1 -6 3 l6 6 l6 -6 c3 -4 -3 -8 -6 -3 z" />
         </g>
       )}
     </svg>
@@ -109,13 +132,14 @@ export function Kit({ mood, size = 160, className = '' }: { mood: Mood; size?: n
 /** Cabecita para el logo */
 export function KitMark({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="40 14 80 86" className={className} aria-hidden>
-      <path d="M46 56 L50 18 L78 40 Z M114 56 L110 18 L82 40 Z" fill="var(--kit-fur)" stroke="var(--ink)" strokeWidth="4" strokeLinejoin="round" />
-      <ellipse cx="80" cy="64" rx="40" ry="32" fill="var(--kit-fur)" stroke="var(--ink)" strokeWidth="4" />
-      <g fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round">
-        <path d="M56 66 Q63 57 70 66" /><path d="M90 66 Q97 57 104 66" />
+    <svg viewBox="38 16 124 120" className={className} aria-hidden>
+      <path d="M46 78 L50 22 L94 52 Z M154 78 L150 22 L106 52 Z" fill="var(--kit-fur)" stroke="var(--kit-line)" strokeWidth="7" strokeLinejoin="round" />
+      <ellipse cx="100" cy="86" rx="58" ry="44" fill="var(--kit-fur)" stroke="var(--kit-line)" strokeWidth="7" />
+      <ellipse cx="100" cy="106" rx="22" ry="14" fill="var(--kit-cream)" />
+      <g fill="none" stroke="var(--kit-line)" strokeWidth="7" strokeLinecap="round">
+        <path d="M66 88 Q77 74 88 88" /><path d="M112 88 Q123 74 134 88" />
       </g>
-      <path d="M76 73 h8 l-4 4 Z" fill="var(--kit-blush)" />
+      <path d="M93 98 h14 l-7 7 Z" fill="var(--kit-blush)" />
     </svg>
   )
 }

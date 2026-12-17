@@ -10,7 +10,7 @@ export function DisclosureButton({
   )
   return (
     <button onClick={onClick} aria-expanded={open} aria-controls={controls}
-      className="inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-ink">
+      className="inline-flex h-10 items-center gap-2 rounded-full bg-panel/80 px-4 text-sm font-semibold text-ink shadow-soft backdrop-blur transition-transform duration-200 hover:-translate-y-0.5">
       {side === 'left' && tri}
       <span>{label}</span>
       {side === 'right' && tri}

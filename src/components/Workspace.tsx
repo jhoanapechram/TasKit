@@ -13,11 +13,12 @@ import { Calendar } from './Calendar'
 import { TaskRow } from './TaskRow'
 import { MuteToggle } from './MuteToggle'
 import { Kit, KitMark } from './Kit'
+import { HeroScene } from './HeroScene'
 import { playAdd, playAllDone, playComplete, playUncheck } from '../lib/sound'
 import { celebrate } from '../lib/confetti'
 
 // Paleta de áreas: suave, funciona en día y noche
-const AREA_COLORS = ['#e2604f', '#4e9a96', '#6b8cae', '#c9a24d', '#a77ca0', '#7c9a82']
+const AREA_COLORS = ['#ff7a45', '#5cb85c', '#4aa8f0', '#8b7cf6', '#f5b82e', '#ef5d8f']
 const PRIORITY_LABEL = ['Baja', 'Media', 'Alta'] as const
 
 function greeting(d = new Date()) {
@@ -168,18 +169,19 @@ export function Workspace({ session }: { session?: Session }) {
   const done = tasks.filter((t) => t.done)
   const ordered = [...tasks.filter((t) => !t.done || settling.has(t.id)), ...tasks.filter((t) => t.done && !settling.has(t.id))]
   const progress = tasks.length ? done.length / tasks.length : 0
-  const field = 'h-11 rounded-full border border-line bg-paper px-4 text-[15px] outline-none transition-colors duration-200 placeholder:text-muted focus:border-ink'
+  const field = 'h-12 rounded-full border-2 border-transparent bg-surface px-5 text-[15px] font-medium outline-none transition-colors duration-200 placeholder:text-muted focus:border-accent'
+  const night = theme === 'night'
 
   return (
-    <div className="mx-auto flex min-h-full max-w-[1240px] flex-col md:flex-row">
+    <div className="mx-auto flex min-h-full max-w-[1280px] flex-col gap-4 p-3 md:flex-row md:gap-5 md:p-5">
       {/* Áreas */}
-      <aside className="shrink-0 px-5 pt-6 md:w-60 md:py-10 md:pl-8 md:pr-6" aria-label="Áreas">
-        <div className="mb-6 flex items-center gap-2.5 md:mb-10">
-          <KitMark className="h-8 w-8" />
-          <span className="font-display text-2xl font-semibold tracking-tight">Tas<span className="text-accent">Kit</span></span>
+      <aside aria-label="Áreas" className="shrink-0 rounded-[28px] bg-panel p-4 shadow-soft md:w-60 md:p-5">
+        <div className="mb-4 flex items-center gap-2.5 px-1 md:mb-8">
+          <KitMark className="h-10 w-10" />
+          <span className="font-display text-[1.7rem] font-semibold tracking-tight">Tas<span className="text-accent">Kit</span></span>
         </div>
-        <p className="mb-2 hidden px-3 text-xs font-medium uppercase tracking-[0.12em] text-muted md:block">Áreas</p>
-        <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1 md:mx-0 md:flex-col md:overflow-visible">
+        <p className="mb-2 hidden px-2 font-display text-sm font-medium text-muted md:block">Mis áreas</p>
+        <nav className="-mx-1 flex gap-1.5 overflow-x-auto pb-1 md:mx-0 md:flex-col md:overflow-visible">
           {areas.map((a) => {
             const on = a.id === activeId
             return (
@@ -187,77 +189,84 @@ export function Workspace({ session }: { session?: Session }) {
                 <button
                   onClick={() => { if (!on) { setTasks([]); setActiveId(a.id) } }}
                   aria-current={on ? 'page' : undefined}
-                  className={`flex min-h-11 flex-1 items-center gap-3 rounded-full px-4 text-left text-[15px] transition-colors duration-200 md:pr-9 ${
-                    on ? 'bg-ink font-medium text-paper' : 'text-muted hover:bg-surface hover:text-ink'
+                  className={`flex min-h-12 flex-1 items-center gap-3 rounded-2xl py-1.5 pl-1.5 pr-4 text-left text-[15px] font-semibold transition-colors duration-200 md:pr-9 ${
+                    on ? 'text-ink' : 'text-muted hover:bg-surface hover:text-ink'
                   }`}
+                  style={on ? { background: `color-mix(in srgb, ${a.color} 16%, transparent)` } : undefined}
                 >
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: a.color }} />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display text-base font-semibold text-white"
+                    style={{ background: a.color }}>{a.name.charAt(0).toUpperCase()}</span>
                   <span className="truncate">{a.name}</span>
                 </button>
                 <button onClick={() => removeArea(a)} aria-label={`Borrar área ${a.name}`}
-                  className={`absolute right-1.5 hidden h-8 w-8 items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:flex ${on ? 'text-paper/70 hover:text-paper' : 'text-muted hover:text-ink'}`}>
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                  className="absolute right-1.5 hidden h-8 w-8 items-center justify-center rounded-full text-muted opacity-0 transition-opacity hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 md:flex">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
               </div>
             )
           })}
           <form onSubmit={addArea} className="shrink-0 md:mt-1">
             <label htmlFor="new-area" className="sr-only">Nueva área</label>
-            <input id="new-area" value={newArea} onChange={(e) => setNewArea(e.target.value)} placeholder="+ Nueva área"
-              className="h-11 w-36 rounded-full bg-transparent px-4 text-[15px] text-ink outline-none placeholder:text-muted focus:bg-surface md:w-full" />
+            <div className="flex min-h-12 items-center gap-3 rounded-2xl border-2 border-dashed border-line py-1.5 pl-1.5 pr-3 focus-within:border-accent">
+              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-xl text-muted">+</span>
+              <input id="new-area" value={newArea} onChange={(e) => setNewArea(e.target.value)} placeholder="Nueva área"
+                className="w-28 bg-transparent text-[15px] font-semibold text-ink outline-none placeholder:text-muted md:w-full" />
+            </div>
           </form>
         </nav>
         {session && (
           <button onClick={() => supabase.auth.signOut()}
-            className="mt-10 hidden min-h-11 px-4 text-xs text-muted transition-colors hover:text-ink md:block">
+            className="mt-10 hidden min-h-11 px-2 text-xs text-muted transition-colors hover:text-ink md:block">
             Cerrar sesión
           </button>
         )}
       </aside>
 
-      <div aria-hidden className="hidden w-px shrink-0 bg-line md:my-10 md:block" />
-
-      <main className="min-w-0 flex-1 px-5 pb-16 pt-6 md:px-12 md:pt-10">
-        {/* Encabezado del boceto */}
-        <header className="grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-4 lg:grid-cols-[1fr_auto_auto]">
-          <div className="min-w-0 space-y-4">
-            {editingName ? (
-              <form onSubmit={(e) => { e.preventDefault(); saveName((e.currentTarget.elements.namedItem('n') as HTMLInputElement).value.trim()) }}>
-                <label htmlFor="n" className="sr-only">Tu nombre</label>
-                <input id="n" name="n" autoFocus defaultValue={name} placeholder="Tu nombre" onBlur={(e) => saveName(e.target.value.trim())}
-                  className="h-14 w-48 rounded-full border border-ink bg-transparent px-5 outline-none" />
-              </form>
-            ) : meta.avatar_url ? (
-              <img src={meta.avatar_url} alt={name} referrerPolicy="no-referrer" className="h-14 w-14 rounded-full object-cover ring-2 ring-panel" />
-            ) : (
-              <button onClick={() => setEditingName(true)} title="Cambiar nombre"
-                aria-label={firstName ? `Perfil de ${firstName}, cambiar nombre` : 'Escribe tu nombre'}
-                className="flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-ink font-display text-xl font-semibold transition-colors hover:bg-surface">
-                {firstName ? firstName.charAt(0).toUpperCase() : '+'}
-              </button>
-            )}
-            <h1 className="font-display text-[2.6rem] font-medium leading-[1.05] tracking-tight md:text-[3.25rem]">
-              {firstName ? <><span className="whitespace-nowrap">{greeting()},</span><br />{firstName}</> : `${greeting()}!`}
-            </h1>
-            <DisclosureButton open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label="open chart" controls="chart" />
-          </div>
-
-          {/* Kit */}
-          <figure className="col-span-2 row-start-2 flex items-end gap-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex-col-reverse lg:items-center lg:gap-1">
-            <Kit mood={mood} size={128} className="shrink-0" />
-            <figcaption key={mood + pendingAll} aria-live="polite"
-              className="bubble-in relative mb-16 max-w-[13rem] rounded-2xl rounded-bl-sm bg-panel text-center lg:mb-0 lg:rounded-bl-2xl px-4 py-3 text-sm leading-snug shadow-[0_8px_24px_-12px_rgb(0_0_0/0.18)]">
-              {kitLine(mood, pendingAll, totalAll)}
-            </figcaption>
-          </figure>
-
-          <div className="col-start-2 row-start-1 flex flex-col items-end gap-5 lg:col-start-3">
-            <div className="flex items-center gap-1">
-              <MuteToggle />
-              <ThemeToggle theme={theme} onChange={setTheme} />
+      <main className="min-w-0 flex-1 space-y-5">
+        {/* Encabezado del boceto, dentro de un paisaje ilustrado */}
+        <header className="relative overflow-hidden rounded-[32px] shadow-soft">
+          <HeroScene night={night} />
+          <div className="relative grid min-h-[340px] grid-cols-[1fr_auto] gap-x-4 p-5 sm:p-8 lg:grid-cols-[1fr_auto_auto]">
+            <div className="min-w-0 space-y-4">
+              {editingName ? (
+                <form onSubmit={(e) => { e.preventDefault(); saveName((e.currentTarget.elements.namedItem('n') as HTMLInputElement).value.trim()) }}>
+                  <label htmlFor="n" className="sr-only">Tu nombre</label>
+                  <input id="n" name="n" autoFocus defaultValue={name} placeholder="Tu nombre" onBlur={(e) => saveName(e.target.value.trim())}
+                    className="h-14 w-48 rounded-full bg-panel px-5 font-semibold shadow-soft outline-none" />
+                </form>
+              ) : meta.avatar_url ? (
+                <img src={meta.avatar_url} alt={name} referrerPolicy="no-referrer" className="h-14 w-14 rounded-full object-cover ring-4 ring-panel" />
+              ) : (
+                <button onClick={() => setEditingName(true)} title="Cambiar nombre"
+                  aria-label={firstName ? `Perfil de ${firstName}, cambiar nombre` : 'Escribe tu nombre'}
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-panel font-display text-2xl font-semibold text-accent shadow-soft ring-4 ring-panel/50 transition-transform hover:scale-105">
+                  {firstName ? firstName.charAt(0).toUpperCase() : '+'}
+                </button>
+              )}
+              <h1 className="font-display text-[2.5rem] font-semibold leading-[1.02] tracking-tight text-[#1f2340] dark:text-white md:text-[3.4rem]">
+                {firstName ? <><span className="whitespace-nowrap">{greeting()},</span><br /><span className="text-accent">{firstName}!</span></> : `${greeting()}!`}
+              </h1>
+              <DisclosureButton open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label="open chart" controls="chart" />
             </div>
-            <div className="hidden md:block md:pt-[5.2rem]">
-              <DisclosureButton open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" side="right" controls="calendar" />
+
+            {/* Kit sobre la colina */}
+            <figure className="col-span-2 row-start-2 flex items-end justify-center gap-2 self-end lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex-col-reverse lg:items-center lg:gap-0">
+              <Kit mood={mood} size={176} className="-mb-3 shrink-0 drop-shadow-[0_6px_0_rgb(0_0_0/0.06)]" />
+              <figcaption key={mood + pendingAll} aria-live="polite"
+                className="bubble-in relative mb-24 max-w-[12.5rem] rounded-3xl bg-panel px-4 py-3 text-center text-sm font-semibold leading-snug text-ink shadow-soft lg:mb-1">
+                {kitLine(mood, pendingAll, totalAll)}
+                <span aria-hidden className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-panel max-lg:-left-1 max-lg:bottom-6 max-lg:translate-x-0" />
+              </figcaption>
+            </figure>
+
+            <div className="col-start-2 row-start-1 flex flex-col items-end gap-4 lg:col-start-3">
+              <div className="flex items-center gap-2">
+                <MuteToggle />
+                <ThemeToggle theme={theme} onChange={setTheme} />
+              </div>
+              <div className="hidden md:block md:pt-[6.4rem]">
+                <DisclosureButton open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" side="right" controls="calendar" />
+              </div>
             </div>
           </div>
         </header>
@@ -266,39 +275,42 @@ export function Workspace({ session }: { session?: Session }) {
         </div>
 
         {error && (
-          <p role="alert" className="mt-6 flex items-center justify-between gap-4 rounded-2xl bg-panel px-4 py-3 text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="flex items-center justify-between gap-4 rounded-2xl bg-panel px-4 py-3 text-sm text-red-700 shadow-soft dark:text-red-300">
             {error}
             <button onClick={() => setError(null)} className="text-muted hover:text-ink" aria-label="Cerrar aviso">✕</button>
           </p>
         )}
 
-        <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start">
-          <section id="chart" hidden={!chartOpen}
-            className="min-w-0 flex-1 rounded-[28px] bg-panel p-5 shadow-[0_20px_50px_-30px_rgb(0_0_0/0.25)] md:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+          <section id="chart" hidden={!chartOpen} className="min-w-0 flex-1 rounded-[28px] bg-panel p-5 shadow-soft md:p-7">
             {!active ? (
-              <div className="py-6 text-center">
-                <p className="font-display text-2xl">Empecemos</p>
-                <p className="mt-2 text-muted">Crea tu primera área a la izquierda: una materia, un proyecto…</p>
+              <div className="flex flex-col items-center py-6 text-center">
+                <Kit mood="calm" size={96} />
+                <p className="mt-2 font-display text-2xl font-semibold">¡Empecemos!</p>
+                <p className="mt-1 text-muted">Crea tu primera área: una materia, un proyecto…</p>
               </div>
             ) : (
-              <div className="row-in space-y-6">
-                <div className="space-y-3">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h2 className="truncate font-display text-[1.75rem] font-medium tracking-tight">{active.name}</h2>
-                    <span className="shrink-0 text-sm tabular-nums text-muted">
-                      <span className="font-semibold text-accent">{done.length}</span> / {tasks.length} hechas
-                    </span>
+              <div className="row-in space-y-5">
+                <div className="flex items-center gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-xl font-semibold text-white"
+                    style={{ background: active.color }}>{active.name.charAt(0).toUpperCase()}</span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-display text-2xl font-semibold tracking-tight">{active.name}</h2>
+                    <p className="text-sm font-semibold text-muted">
+                      <span style={{ color: active.color }}>{done.length}</span> de {tasks.length} hechas
+                    </p>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface" role="progressbar" aria-label="Progreso del área"
-                    aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="h-full origin-left rounded-full transition-transform duration-700 ease-[cubic-bezier(.3,1.4,.5,1)]"
-                      style={{ transform: `scaleX(${progress})`, background: active.color }} />
-                  </div>
+                  <span className="font-display text-3xl font-semibold tabular-nums" style={{ color: active.color }}>{Math.round(progress * 100)}%</span>
+                </div>
+                <div className="h-3 w-full overflow-hidden rounded-full bg-surface" role="progressbar" aria-label="Progreso del área"
+                  aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full origin-left rounded-full transition-transform duration-700 ease-[cubic-bezier(.3,1.4,.5,1)]"
+                    style={{ transform: `scaleX(${progress})`, background: `linear-gradient(90deg, ${active.color}, color-mix(in srgb, ${active.color} 55%, #ffd45c))` }} />
                 </div>
 
                 <form onSubmit={addTask} className="flex flex-wrap items-center gap-2">
                   <label htmlFor="new-task" className="sr-only">Nueva tarea</label>
-                  <input id="new-task" value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea…"
+                  <input id="new-task" value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="¿Qué tienes que hacer?"
                     className={`${field} w-full`} />
                   <label htmlFor="due" className="sr-only">Fecha</label>
                   <input id="due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`${field} text-sm text-muted`} />
@@ -307,16 +319,16 @@ export function Workspace({ session }: { session?: Session }) {
                     className={`${field} text-sm text-muted`}>
                     {PRIORITY_LABEL.map((l, i) => <option key={l} value={i}>{l}</option>)}
                   </select>
-                  <button className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper transition-opacity duration-200 hover:opacity-90">
+                  <button className="ml-auto inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-display text-base font-medium text-paper shadow-soft transition-transform duration-200 hover:-translate-y-0.5">
                     Agregar
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                   </button>
                 </form>
 
                 {tasks.length === 0 ? (
-                  <p className="text-sm text-muted">Sin tareas todavía. Kit espera la primera.</p>
+                  <p className="py-4 text-center text-sm font-semibold text-muted">Sin tareas todavía. Kit espera la primera.</p>
                 ) : (
-                  <ul className="-mx-2">
+                  <ul className="space-y-2">
                     {ordered.map((t) => (
                       <TaskRow key={t.id} task={t} color={active.color} isNew={newIds.has(t.id)}
                         onToggle={toggle} onRemove={removeTask} />
@@ -328,9 +340,8 @@ export function Workspace({ session }: { session?: Session }) {
           </section>
 
           {calOpen && (
-            <aside id="calendar" aria-label="Calendario"
-              className="row-in rounded-[28px] bg-panel p-5 shadow-[0_20px_50px_-30px_rgb(0_0_0/0.25)] md:p-7 lg:w-[22rem]">
-              <h2 className="mb-4 font-display text-xl font-medium">Calendario</h2>
+            <aside id="calendar" aria-label="Calendario" className="row-in rounded-[28px] bg-panel p-5 shadow-soft md:p-7 lg:w-[21rem]">
+              <h2 className="mb-3 font-display text-xl font-semibold">Calendario</h2>
               <Calendar areas={areas} refreshKey={refreshKey} />
             </aside>
           )}

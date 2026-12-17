@@ -28,14 +28,14 @@ export function Calendar({ areas, refreshKey }: { areas: Area[]; refreshKey: num
       <div className="flex items-center justify-between">
         <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
           className="h-9 w-9 rounded-full text-muted transition-colors hover:bg-surface hover:text-ink" aria-label="Mes anterior">‹</button>
-        <span className="text-sm font-semibold first-letter:uppercase">
+        <span className="font-display text-base font-medium first-letter:uppercase">
           {month.toLocaleDateString('es', { month: 'long', year: 'numeric' })}
         </span>
         <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
           className="h-9 w-9 rounded-full text-muted transition-colors hover:bg-surface hover:text-ink" aria-label="Mes siguiente">›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-sm">
-        {DAYS.map((d) => <span key={d} className="pb-1 text-[11px] font-medium text-muted">{d}</span>)}
+        {DAYS.map((d) => <span key={d} className="pb-1 text-[11px] font-bold text-muted">{d}</span>)}
         {cells.map((n, i) => {
           if (!n) return <span key={`e${i}`} />
           const key = iso(new Date(month.getFullYear(), month.getMonth(), n))
@@ -43,9 +43,9 @@ export function Calendar({ areas, refreshKey }: { areas: Area[]; refreshKey: num
           return (
             <button key={key} onClick={() => setSelected(key)}
               aria-label={key} aria-pressed={key === selected}
-              className={`flex h-10 flex-col items-center justify-center rounded-full tabular-nums transition-colors duration-200 ${
-                key === selected ? 'bg-ink text-paper'
-                  : key === today ? 'font-semibold text-accent ring-1 ring-accent/40 hover:bg-surface' : 'hover:bg-surface'
+              className={`flex h-10 flex-col items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-colors duration-200 ${
+                key === selected ? 'bg-accent font-bold text-white'
+                  : key === today ? 'font-bold text-accent ring-2 ring-accent/40 hover:bg-surface' : 'hover:bg-surface'
               }`}>
               {n}
               <span className="flex h-1.5 gap-0.5">
