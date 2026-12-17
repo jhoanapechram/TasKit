@@ -35,7 +35,7 @@ export function CalendarView() {
           <button onClick={() => { setAnchor(todayIso()); setSelected(todayIso()) }} className={btn.outline}>Hoy</button>
           <button onClick={() => shift(1)} className={btn.icon} aria-label={mode === 'month' ? 'Mes siguiente' : mode === 'week' ? 'Semana siguiente' : 'Día siguiente'}><Icon name="right" /></button>
         </div>
-        <h2 key={title} className="view-in min-w-0 font-display text-2xl font-extrabold first-letter:uppercase">{title}</h2>
+        <h2 key={title} className="view-in min-w-0 font-display text-2xl font-extrabold uppercase md:text-3xl">{title}</h2>
         <div className="ml-auto">
           <Segmented label="Vista" value={mode} onChange={(m) => { setMode(m); if (m === 'day') setAnchor(selected) }}
             options={[{ value: 'month', label: 'Mes' }, { value: 'week', label: 'Semana' }, { value: 'day', label: 'Día' }]} />

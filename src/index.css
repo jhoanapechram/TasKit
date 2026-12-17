@@ -433,3 +433,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 @media (min-width: 768px) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 .brand-title { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; line-height: .8; letter-spacing: -.03em;
   font-size: clamp(36px, calc((100vh - 230px) / 11.5), 84px); }
+
+/* Bitácora: renglones como hoja de registro */
+.log-line { border-top: 1.5px dashed var(--line); }
+.log-sheet ol > li:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.mini-folder { filter: drop-shadow(0 10px 14px rgb(40 30 20 / .25)); }
+.mob-head { box-shadow: 0 8px 16px -10px rgb(0 0 0 / .4); }
+.mob-head .btn--icon { color: inherit; }
+.dark .mob-head { filter: brightness(.8); }

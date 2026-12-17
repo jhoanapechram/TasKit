@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Ctx, type Store, type Toast, type EditorState, type ConfirmState, type Mood } from './storeContext'
 import { backend } from './backend'
 import type { Area, Item, ItemInput } from './types'
-import { AREA_COLORS } from './types'
+import { AREA_COLORS, toneOf } from './types'
 import { playAllDone, playComplete, playConfirm, playDelete, playUncheck } from './sound'
 import { todayIso } from './dates'
 
@@ -33,7 +33,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     backend.load()
-      .then(({ areas, items }) => { setAreas(areas.sort((a, b) => a.position - b.position)); setItems(items) })
+      .then(({ areas, items }) => { setAreas(areas.map((a) => ({ ...a, color: toneOf(a.color) })).sort((a, b) => a.position - b.position)); setItems(items) })
       .catch(fail)
       .finally(() => setLoading(false))
     const t = setInterval(() => setClock(Date.now()), 60_000)

@@ -36,12 +36,17 @@ export const KIND_ORDER: Kind[] = ['task', 'deadline', 'event', 'reminder']
 export const PRIORITY_LABEL = ['Baja', 'Media', 'Alta'] as const
 
 /** Colores tradicionales japoneses para las áreas */
+// Tonos de archivo (carpetas de la foto de referencia)
 export const AREA_COLORS = [
-  { name: 'Shu', value: '#c4472d' },
-  { name: 'Ai', value: '#3a64a0' },
-  { name: 'Kincha', value: '#b8893b' },
-  { name: 'Fuji', value: '#7a5fae' },
-  { name: 'Matcha', value: '#5f8c3e' },
-  { name: 'Sakura', value: '#cc6f7c' },
-  { name: 'Sora', value: '#3b8fb0' },
+  { name: 'Tabaco', value: '#a8825a' },
+  { name: 'Pizarra', value: '#6f7d92' },
+  { name: 'Oliva', value: '#8a8a6a' },
+  { name: 'Arcilla', value: '#b0705a' },
+  { name: 'Bosque', value: '#4d5a44' },
+  { name: 'Carbón', value: '#3a3936' },
+  { name: 'Hueso', value: '#cfc4ad' },
 ]
+/** Colores de versiones anteriores: se traducen al tono de archivo equivalente */
+const LEGACY = ['#c4472d', '#3a64a0', '#b8893b', '#7a5fae', '#5f8c3e', '#cc6f7c', '#3b8fb0']
+const LEGACY_TO = ['#b0705a', '#6f7d92', '#a8825a', '#3a3936', '#4d5a44', '#cfc4ad', '#8a8a6a']
+export const toneOf = (c: string) => { const i = LEGACY.indexOf(c.toLowerCase()); return i < 0 ? c : LEGACY_TO[i] }

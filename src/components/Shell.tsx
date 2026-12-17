@@ -88,7 +88,16 @@ export function Shell({ route, theme, setTheme, title, children }: {
 
       {/* Celular */}
       <div className="min-h-screen pb-24 md:hidden">
-        {header}
+        <header className="mob-head sticky top-0 z-30" style={{ background: FOLDERS[active].strip, color: FOLDERS[active].ink }}>
+          <div className="flex h-14 items-center gap-2 px-3">
+            <a href="#/" aria-label="TasKit, inicio"><Hanko className="h-8 w-8" /></a>
+            <div className="min-w-0 leading-tight">
+              <p className="code text-[10px] opacity-70">{FOLDERS[active].code} {FOLDERS[active].tag}</p>
+              <p className="truncate font-display text-[17px] font-extrabold uppercase">{route.name === 'home' ? 'TasKit' : title}</p>
+            </div>
+            <div className="ml-auto flex items-center gap-1"><SoundToggle /><ThemeToggle theme={theme} onChange={setTheme} /></div>
+          </div>
+        </header>
         <main className="mx-auto max-w-[1180px] px-4 sm:px-6">{children}</main>
         <TabBar route={route} />
       </div>

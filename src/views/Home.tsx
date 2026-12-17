@@ -1,249 +1,207 @@
-// Inicio. Estructura del boceto: avatar, saludo, "open chart" a la izquierda;
-// píldora día/noche arriba a la derecha (barra superior) y "open calendar".
-import { useEffect, useState } from 'react'
+// Inicio: fecha enorme, bitácora del día y fichas de la semana. Estilo de archivo.
+import { useState } from 'react'
 import { useStore } from '../lib/storeContext'
-import { addDays, iso, parse, relative, todayIso } from '../lib/dates'
+import { addDays, parse, relative, todayIso } from '../lib/dates'
 import { href } from '../lib/router'
 import { Kit } from '../components/Kit'
-import { ItemRow, Sello } from '../components/ItemRow'
-import { MonthGrid, DayAgenda } from '../components/CalendarParts'
-import { Icon } from '../components/Icon'
-import { Card, Empty, Barcode } from '../components/ui'
-import { BinderClip } from '../components/Folder'
-import { btn } from '../lib/styles'
+import { Check } from '../components/ui'
+import { Sello } from '../components/ItemRow'
+import { folderPaper } from '../lib/folder'
+import type { Item } from '../lib/types'
 
 function greeting() {
   const h = new Date().getHours()
   return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'
 }
 
-function usePersisted(key: string, initial: boolean) {
-  const [v, setV] = useState(() => { const s = localStorage.getItem(key); return s === null ? initial : s === '1' })
-  useEffect(() => localStorage.setItem(key, v ? '1' : '0'), [key, v])
-  return [v, setV] as const
-}
-
 function kitLine(mood: string, pending: number, today: number, total: number) {
-  if (!total) return 'Soy Kit. Agrega tu primera actividad y te acompaño.'
+  if (!total) return 'Soy Kit. Escribe tu primera actividad abajo.'
   if (mood === 'celebrate') return 'Bien hecho. Una menos.'
   if (mood === 'sad') return 'Hace rato que no avanzas. Empieza por una pequeña.'
   if (!pending) return 'Todo al día. Descansa un poco.'
-  if (today) return today === 1 ? 'Hoy queda 1 cosa.' : `Hoy quedan ${today} cosas.`
-  return `${pending} pendientes, ninguna para hoy.`
+  if (today) return today === 1 ? 'Hoy te queda 1 cosa.' : `Hoy te quedan ${today} cosas.`
+  return 'Nada para hoy. Adelanta algo de la semana.'
 }
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
 export function Home() {
-  const { items, areas, mood, openEditor, loading } = useStore()
-  const [chartOpen, setChartOpen] = usePersisted('taskit-chart-open', true)
-  const [calOpen, setCalOpen] = usePersisted('taskit-cal-open', false)
-  const [selected, setSelected] = useState(todayIso)
-  const [month, setMonth] = useState(todayIso)
+  const { items, areas, mood, loading, saveItem } = useStore()
   const [name, setName] = useState(() => localStorage.getItem('taskit-name') ?? '')
   const [editing, setEditing] = useState(false)
+  const [quick, setQuick] = useState('')
   const first = name.trim().split(/\s+/)[0]
   const today = todayIso()
+  const d = parse(today)
 
   const pending = items.filter((i) => !i.done)
   const overdue = pending.filter((i) => i.due_date && i.due_date < today)
   const todays = items.filter((i) => i.due_date === today)
+    .sort((a, b) => Number(a.done) - Number(b.done) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99'))
   const todayPending = todays.filter((i) => !i.done).length
   const week = pending.filter((i) => i.due_date && i.due_date > today && i.due_date <= addDays(today, 7))
     .sort((a, b) => a.due_date!.localeCompare(b.due_date!) || (a.due_time ?? '').localeCompare(b.due_time ?? ''))
-  const weekStart = addDays(today, -6)
-  const doneWeek = items.filter((i) => i.done && i.done_at && iso(new Date(i.done_at)) >= weekStart).length
-  const nextDeadline = pending.filter((i) => i.kind === 'deadline' && i.due_date && i.due_date >= today).sort((a, b) => a.due_date!.localeCompare(b.due_date!))[0]
+  const days = [...new Set(week.map((i) => i.due_date!))]
+  const allDone = todays.length > 0 && overdue.length === 0 && todayPending === 0
 
   const saveName = (v: string) => { setName(v); localStorage.setItem('taskit-name', v); setEditing(false) }
-  const shiftMonth = (n: number) => { const d = new Date(month + 'T00:00'); d.setDate(1); d.setMonth(d.getMonth() + n); setMonth(iso(d)) }
 
   return (
-    <div className="view-in pt-4 md:pt-8">
-      {/* Encabezado del boceto */}
-      <section className="grid items-end gap-6 md:grid-cols-[1fr_auto]">
-        <div>
-          <div className="flex items-center gap-4 md:gap-5">
+    <div className="view-in pt-4 md:pt-6">
+      {/* Portada del día */}
+      <section className="relative">
+        <p className="code text-muted">TASKIT_DAILY // {pad(d.getDate())}.{pad(d.getMonth() + 1)}.{String(d.getFullYear()).slice(2)}</p>
+        <h2 className="mt-3 font-display font-extrabold uppercase leading-[.82] tracking-[-.035em] text-title">
+          <span className="block text-[clamp(64px,19vw,156px)]">{d.toLocaleDateString('es-MX', { weekday: 'long' })}</span>
+          <span className="block text-[clamp(64px,19vw,156px)] text-[color-mix(in_srgb,var(--title)_38%,transparent)]">
+            {pad(d.getDate())} {d.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')}
+          </span>
+        </h2>
+
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="max-w-xl">
             {editing ? (
               <form onSubmit={(e) => { e.preventDefault(); saveName((e.currentTarget.elements.namedItem('nm') as HTMLInputElement).value.trim()) }}>
-                <label htmlFor="nm" className="sr-only">Tu nombre</label>
-                <input id="nm" name="nm" autoFocus defaultValue={name} placeholder="Tu nombre" onBlur={(e) => saveName(e.target.value.trim())}
-                  className="field h-14 w-48 !rounded-full" />
+                <label htmlFor="nm" className="mb-2 block font-semibold">¿Cómo te llamas?</label>
+                <input id="nm" name="nm" autoFocus defaultValue={name} placeholder="Tu nombre" onBlur={(e) => saveName(e.target.value.trim())} className="field max-w-xs" />
               </form>
             ) : (
-              <button onClick={() => setEditing(true)} aria-label={first ? `${first}, cambiar nombre` : 'Escribe tu nombre'} title="Cambiar nombre"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[var(--indigo)] font-display text-xl font-extrabold text-title transition-colors hover:bg-surface dark:border-lila">
-                {first ? first[0].toUpperCase() : <Icon name="plus" className="h-4 w-4" />}
-              </button>
+              <p className="text-[22px] font-semibold leading-snug md:text-[26px]">
+                {greeting()},{' '}
+                <button onClick={() => setEditing(true)} className="underline decoration-[var(--line-strong)] decoration-2 underline-offset-4 hover:decoration-[var(--accent)]" title="Cambiar nombre">
+                  {first || 'escribe tu nombre'}
+                </button>.
+              </p>
             )}
-            <h2 className="font-display text-[2.4rem] font-extrabold leading-[.92] md:text-[3.6rem]">
-              {greeting()}{first ? `, ${first}` : ''}.
-            </h2>
+            <p className="mt-2 text-muted">
+              {loading ? 'Cargando tus actividades…' : <>Hoy tienes <b className="text-ink">{todayPending}</b> pendiente{todayPending === 1 ? '' : 's'}{overdue.length > 0 && <>, <b className="text-accent-ink">{overdue.length} vencida{overdue.length > 1 ? 's' : ''}</b></>} y {week.length} más esta semana.</>}
+            </p>
           </div>
-          <div className="mt-4 flex items-center gap-3 text-muted" aria-hidden>
-            <span className="code">TASKIT_DAILY // {today.slice(8)}.{today.slice(5, 7)}.{today.slice(2, 4)}</span>
-            <Barcode seed={today} className="h-5 w-20 text-ink/70" />
-          </div>
-          <p className="mt-3 max-w-md text-muted">
-            {loading ? 'Cargando tus actividades…' : overdue.length
-              ? <>Tienes <b className="font-semibold text-ink">{todayPending} para hoy</b> y <b className="font-semibold text-accent-ink">{overdue.length} vencida{overdue.length > 1 ? 's' : ''}</b>.</>
-              : <>Tienes <b className="font-semibold text-ink">{todayPending} para hoy</b> y {week.length} en los próximos 7 días.</>}
-          </p>
+          <figure className="flex items-center gap-3">
+            <figcaption key={mood} aria-live="polite" className="view-in code max-w-[13rem] text-right normal-case leading-relaxed text-muted">{kitLine(mood, pending.length, todayPending, items.length)}</figcaption>
+            <Kit mood={mood} size={84} />
+          </figure>
         </div>
-
-        {/* Kit */}
-        <figure className="flex items-end gap-3 md:flex-col md:items-center md:gap-1">
-          <Kit mood={mood} size={112} />
-          <figcaption key={mood} aria-live="polite" className="view-in mb-6 max-w-[15rem] rounded-[6px] bg-panel px-4 py-3 text-[15px] shadow-1 md:order-first md:mb-0">
-            {kitLine(mood, pending.length, todayPending, items.length)}
-          </figcaption>
-        </figure>
       </section>
 
-      {/* Ver resumen ◁▷ Ver calendario (boceto: open chart / open calendar) */}
-      <div className="perf mt-10" aria-hidden />
-      <div className="mt-3 flex items-center justify-between">
-        <Disclosure open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label={chartOpen ? 'Ocultar resumen' : 'Ver resumen'} controls="chart" />
-        <Disclosure open={calOpen} onClick={() => setCalOpen(!calOpen)} label={calOpen ? 'Ocultar calendario' : 'Ver calendario'} controls="mini-cal" side="right" />
-      </div>
-
-      <div id="chart" className={`expand ${chartOpen ? 'is-open' : ''}`} inert={!chartOpen}>
-        <div>
-          <div className="grid grid-cols-3 items-start gap-3 pb-4 pt-4 md:gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)]">
-            <Stat code="FILE_01 //" label="Pendientes" value={pending.length} hint={`${todayPending} para hoy`} />
-            <Stat code="FILE_02 //" label="Hechas en 7 días" value={doneWeek} hint="Sigue así" />
-            <Stat code="FILE_03 //" label="Próxima entrega" value={nextDeadline ? relative(nextDeadline.due_date!) : 'Ninguna'} hint={nextDeadline?.title ?? 'No tienes entregas'} small />
-            <Card tab="ÁREAS // AVANCE" className="col-span-3 p-5 lg:col-span-1">
-              <h3 className="mb-4 text-[17px] font-semibold">Avance por área</h3>
-              {areas.length === 0 ? <p className="text-[15px] text-muted">Aún no tienes áreas. Crea una en Áreas.</p> : (
-                <ul className="space-y-2.5">
-                  {areas.map((a) => {
-                    const all = items.filter((i) => i.area_id === a.id)
-                    const d = all.filter((i) => i.done).length
-                    const pct = all.length ? Math.round((d / all.length) * 100) : 0
-                    return (
-                      <li key={a.id}>
-                        <a href={href({ name: 'area', id: a.id })} className="group grid min-h-8 grid-cols-[7rem_1fr_2.75rem] items-center gap-3 text-[15px]"
-                          title={`${a.name}: ${d} de ${all.length} hechas (${pct}%)`}>
-                          <span className="truncate text-muted group-hover:text-ink">{a.name}</span>
-                          <span className="h-1.5 overflow-hidden rounded-full bg-[rgba(28,28,26,.12)] dark:bg-white/15">
-                            <span className="block h-full origin-left rounded-full transition-transform duration-700 ease-out-soft" style={{ background: a.color, transform: `scaleX(${pct / 100})` }} />
-                          </span>
-                          <span className="text-right text-[13px] tabular-nums text-muted">{pct}%</span>
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </Card>
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        {/* Bitácora de hoy */}
+        <section aria-labelledby="log-title" className="sheet has-tab log-sheet">
+          <span className="sheet-tab code" aria-hidden>LOG // HOY</span>
+          <div className="flex items-baseline justify-between px-5 pt-5 md:px-7">
+            <h3 id="log-title" className="font-display text-[28px] font-extrabold uppercase leading-none">Bitácora</h3>
+            <span className="code text-muted">{todays.filter((i) => i.done).length}/{todays.length} hechas</span>
           </div>
-        </div>
-      </div>
+          {allDone && <div className="pointer-events-none absolute right-6 top-14 z-10"><Sello big fresh>Día cumplido</Sello></div>}
+          <ol className="mt-4">
+            {overdue.map((i) => <LogRow key={i.id} item={i} when="VENCIDA" />)}
+            {todays.map((i) => <LogRow key={i.id} item={i} when={i.due_time ?? 'HOY'} />)}
+            {!loading && overdue.length + todays.length === 0 && (
+              <li className="log-line px-5 py-8 text-center md:px-7">
+                <p className="font-display text-xl font-extrabold uppercase">Página en blanco</p>
+                <p className="mt-1 text-[15px] text-muted">No tienes nada para hoy. Escribe algo abajo.</p>
+              </li>
+            )}
+          </ol>
+          <form className="flex items-center gap-3 px-5 py-4 md:px-7" onSubmit={async (e) => {
+            e.preventDefault(); const t = quick.trim(); if (!t) return
+            await saveItem({ title: t, kind: 'task', area_id: areas[0]?.id ?? null, due_date: today, due_time: null, priority: 1, notes: null }); setQuick('')
+          }}>
+            <label htmlFor="quick" className="code shrink-0 text-muted">+ NUEVA</label>
+            <input id="quick" value={quick} onChange={(e) => setQuick(e.target.value)} placeholder="Escribe y presiona Enter"
+              className="min-h-11 w-full border-b-2 border-dashed border-line-strong bg-transparent text-[17px] outline-none placeholder:text-muted/70 focus:border-solid focus:border-ink" />
+          </form>
+        </section>
 
-      <div id="mini-cal" className={`expand ${calOpen ? 'is-open' : ''}`} inert={!calOpen}>
-        <div>
-          <Card tab="CALENDARIO // MES" className="mt-4 grid gap-6 p-5 md:grid-cols-[minmax(0,22rem)_1fr] md:p-6">
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <p className="font-display text-lg font-bold text-title first-letter:uppercase">{new Date(month + 'T00:00').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</p>
-                <div className="flex">
-                  <button onClick={() => shiftMonth(-1)} className={btn.icon} aria-label="Mes anterior"><Icon name="left" /></button>
-                  <button onClick={() => shiftMonth(1)} className={btn.icon} aria-label="Mes siguiente"><Icon name="right" /></button>
-                </div>
-              </div>
-              <MonthGrid compact month={month} selected={selected} onSelect={setSelected} items={items} />
-              <a href={href({ name: 'calendar' })} className={`${btn.ghost} mt-3 -ml-3`}>Abrir el calendario completo</a>
-            </div>
-            <div className="md:border-l-2 md:border-dashed md:border-line md:pl-6"><DayAgenda date={selected} items={items} /></div>
-          </Card>
-        </div>
-      </div>
-
-      {/* Hoy: la ficha del día es el objeto protagonista */}
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="lift relative min-w-0">
-          <BinderClip className="absolute -top-6 right-16 z-10 h-14 w-12" />
-          <section aria-labelledby="hoy-title" className="ficha grid min-h-[260px] grid-cols-[minmax(0,1fr)] sm:grid-cols-[104px_minmax(0,1fr)]">
-            <div className="flex items-center gap-4 bg-[color-mix(in_srgb,var(--kraft)_40%,transparent)] px-5 py-4 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:py-6 sm:text-center">
-              <span className="code text-muted max-sm:hidden">HOY //</span>
-              <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-title sm:text-[52px]">{Number(today.slice(8))}</span>
-              <span className="text-[13px] font-semibold capitalize text-muted">{parse(today).toLocaleDateString('es-MX', { weekday: 'long' })}<span className="sm:block"> {parse(today).toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')}</span></span>
-              {todays.length > 0 && <span className="ml-auto text-[13px] tabular-nums text-muted sm:ml-0 sm:mt-3">{todays.filter((i) => i.done).length} de {todays.length}</span>}
-            </div>
-            <div className="relative min-w-0 p-2 sm:p-4">
-              <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
-                <h3 id="hoy-title" className="font-display text-2xl font-extrabold">Hoy</h3>
-                <button onClick={() => openEditor({ defaults: { due_date: today } })} className={btn.ghost}><Icon name="plus" className="h-4 w-4" />Agregar para hoy</button>
-              </div>
-              {loading ? <Skeleton /> : overdue.length + todays.length === 0 ? (
-                <Empty kit={<Kit mood="calm" size={64} />} title="Hoy no tienes nada" body="Aprovecha para adelantar algo de la semana."
-                  action={<button onClick={() => openEditor({ defaults: { due_date: today } })} className={btn.outline}>Agregar una actividad para hoy</button>} />
-              ) : (
-                <ul>
-                  {overdue.map((i) => <ItemRow key={i.id} item={i} />)}
-                  {todays.sort((a, b) => Number(a.done) - Number(b.done) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99')).map((i) => <ItemRow key={i.id} item={i} showDate={false} />)}
-                </ul>
-              )}
-              {!loading && todays.length > 0 && overdue.length === 0 && todays.every((i) => i.done) && (
-                <div className="pointer-events-none absolute right-6 top-4 sm:right-10" aria-live="polite">
-                  <Sello big fresh>¡Día cumplido!</Sello>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-
-        <Card tab="AGENDA // 7 DÍAS" className="p-2 sm:p-3">
-          <div className="flex items-center justify-between px-3 pb-1 pt-2">
-            <h3 className="text-[20px] font-semibold">Próximos 7 días</h3>
-            <a href={href({ name: 'calendar' })} className={btn.ghost}>Ver agenda</a>
+        {/* Esta semana: fichas apiladas */}
+        <section aria-labelledby="week-title">
+          <div className="flex items-baseline justify-between">
+            <h3 id="week-title" className="font-display text-[28px] font-extrabold uppercase leading-none">Esta semana</h3>
+            <a href={href({ name: 'calendar' })} className="code text-muted underline-offset-4 hover:text-ink hover:underline">VER CALENDARIO //</a>
           </div>
-          {loading ? <Skeleton /> : week.length === 0 ? (
-            <p className="px-3 py-8 text-center text-[15px] text-muted">No tienes nada en los próximos 7 días.</p>
+          {days.length === 0 ? (
+            <p className="mt-6 text-muted">Semana libre. Nada en los próximos 7 días.</p>
           ) : (
-            <ol className="space-y-1 px-1">
-              {groupByDate(week).map(([d, list]) => (
-                <li key={d}>
-                  <p className="eyebrow px-3 pt-3 first-letter:uppercase">{relative(d)}</p>
-                  <ul>{list.map((i) => <ItemRow key={i.id} item={i} showDate={false} compact />)}</ul>
-                </li>
-              ))}
+            <ol className="mt-8 space-y-[-6px]">
+              {days.map((day, n) => {
+                const list = week.filter((i) => i.due_date === day)
+                const dd = parse(day)
+                return (
+                  <li key={day} className="sheet has-tab relative" style={{ transform: `rotate(${n % 2 ? 0.6 : -0.5}deg)`, zIndex: n + 1 }}>
+                    <span className="sheet-tab code" aria-hidden style={{ left: `${18 + (n % 3) * 70}px` }}>{dd.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '').toUpperCase()} {pad(dd.getDate())}</span>
+                    <div className="flex items-start gap-4 px-5 py-4">
+                      <span className="font-display text-[40px] font-extrabold leading-none tabular-nums">{pad(dd.getDate())}</span>
+                      <ul className="min-w-0 flex-1 space-y-1.5 pt-1">
+                        {list.map((i) => <WeekItem key={i.id} item={i} />)}
+                        <li className="code text-muted">{relative(day).toUpperCase()}</li>
+                      </ul>
+                    </div>
+                  </li>
+                )
+              })}
             </ol>
           )}
-        </Card>
+        </section>
       </div>
+
+      {/* Tus carpetas */}
+      <section className="mt-14" aria-labelledby="folders-title">
+        <div className="flex items-baseline justify-between">
+          <h3 id="folders-title" className="font-display text-[28px] font-extrabold uppercase leading-none">Tus carpetas</h3>
+          <a href={href({ name: 'areas' })} className="code text-muted underline-offset-4 hover:text-ink hover:underline">ABRIR ARCHIVERO //</a>
+        </div>
+        <div className="-mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-4 pt-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+          {areas.map((a, i) => {
+            const all = items.filter((x) => x.area_id === a.id)
+            const done = all.filter((x) => x.done).length
+            const pct = all.length ? Math.round((done / all.length) * 100) : 0
+            return (
+              <a key={a.id} href={href({ name: 'area', id: a.id })} className="mini-folder group relative block w-[150px] shrink-0">
+                <span className="folder-shape block h-[120px] p-4 pt-9 text-[#1d1c1a] transition-transform duration-300 group-hover:-translate-y-1.5" style={{ background: folderPaper(a.color, 60) }}>
+                  <span className="code absolute left-3 top-[6px] text-[10px] opacity-70">ÁREA_{pad(i + 1)}</span>
+                  <span className="line-clamp-2 font-display text-[17px] font-extrabold uppercase leading-[1.05]">{a.name}</span>
+                  <span className="code absolute bottom-3 left-4 text-[10px]">{pct}% // {all.length - done} PEND.</span>
+                </span>
+              </a>
+            )
+          })}
+          {areas.length === 0 && <a href={href({ name: 'areas' })} className="btn btn--outline">Crear tu primera carpeta</a>}
+        </div>
+      </section>
     </div>
   )
 }
 
-function Disclosure({ open, onClick, label, controls, side = 'left' }: { open: boolean; onClick: () => void; label: string; controls: string; side?: 'left' | 'right' }) {
-  const rot = side === 'left' ? (open ? 'rotate-90' : '') : (open ? 'rotate-90' : 'rotate-180')
-  const tri = <svg viewBox="0 0 10 10" aria-hidden className={`h-2.5 w-2.5 transition-transform duration-300 ease-out-soft ${rot}`}><path d="M2 1 L9 5 L2 9 Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
+/** Renglón de bitácora: hora a la izquierda, actividad y carpeta */
+function LogRow({ item, when }: { item: Item; when: string }) {
+  const { areas, toggleItem, openEditor } = useStore()
+  const [fresh, setFresh] = useState(false)
+  const area = areas.find((a) => a.id === item.area_id)
   return (
-    <button onClick={onClick} aria-expanded={open} aria-controls={controls}
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-3 text-[15px] font-semibold text-muted transition-colors hover:bg-surface hover:text-ink">
-      {side === 'left' && tri}<span>{label}</span>{side === 'right' && tri}
-    </button>
+    <li className="log-line group flex min-h-[60px] items-center gap-3 px-3 md:px-5">
+      <span className={`code w-12 shrink-0 md:w-16 ${when === 'VENCIDA' ? 'font-bold text-accent-ink' : 'text-muted'}`}>{when}</span>
+      <Check item={item} onToggle={() => { setFresh(!item.done); toggleItem(item) }} color={area?.color} />
+      <button onClick={() => openEditor({ item })} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left" aria-label={`Abrir “${item.title}”`}>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[17px]"><span className={`strike ${item.done ? 'is-done text-muted' : ''}`}>{item.title}</span></span>
+          {area && <span className="code mt-0.5 block truncate text-[10px] text-muted">{area.name}</span>}
+        </span>
+        {item.done ? <Sello fresh={fresh} /> : area && <span aria-hidden className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: area.color }} />}
+      </button>
+    </li>
   )
 }
 
-function Stat({ code, label, value, hint, small }: { code: string; label: string; value: number | string; hint: string; small?: boolean }) {
+function WeekItem({ item }: { item: Item }) {
+  const { areas, openEditor } = useStore()
+  const area = areas.find((a) => a.id === item.area_id)
   return (
-    <Card tab={code} className="flex min-h-[150px] min-w-0 flex-col justify-between p-4 md:min-h-[180px] md:p-5">
-      <p className="text-[15px] font-semibold">{label}</p>
-      <div className="mt-3 md:mt-6">
-        <p className={`truncate font-display font-extrabold tabular-nums leading-none text-title first-letter:uppercase ${small ? 'text-[17px] md:text-2xl' : 'text-4xl md:text-5xl'}`}>{value}</p>
-        <p className="mt-2 truncate text-[13px] text-muted">{hint}</p>
-      </div>
-    </Card>
+    <li>
+      <button onClick={() => openEditor({ item })} className="flex w-full min-w-0 items-center gap-2 text-left hover:underline">
+        <span aria-hidden className="h-2 w-2 shrink-0 rounded-sm" style={{ background: area?.color ?? 'var(--ink)' }} />
+        <span className="truncate font-semibold">{item.title}</span>
+        {item.due_time && <span className="code shrink-0 text-muted">{item.due_time}</span>}
+      </button>
+    </li>
   )
-}
-
-function Skeleton() {
-  return <div className="space-y-3 p-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-9" />)}</div>
-}
-
-function groupByDate<T extends { due_date: string | null }>(list: T[]) {
-  const m = new Map<string, T[]>()
-  for (const i of list) m.set(i.due_date!, [...(m.get(i.due_date!) ?? []), i])
-  return [...m.entries()]
 }

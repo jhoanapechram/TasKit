@@ -92,7 +92,7 @@ export function WeekGrid({ anchor, selected, onSelect, items }: { anchor: string
         const list = map.get(d) ?? []
         return (
           <div key={d} onClick={() => onSelect(d)}
-            className={`min-h-[120px] cursor-pointer rounded-[6px] bg-panel p-2 shadow-1 md:min-h-[420px] md:rounded-none md:shadow-none ${d === selected ? 'md:bg-surface' : 'hover:bg-surface/50'}`}>
+            className={`min-h-[64px] cursor-pointer rounded-[6px] bg-panel p-2 shadow-1 md:min-h-[420px] md:rounded-none md:shadow-none ${d === selected ? 'md:bg-surface' : 'hover:bg-surface/50'}`}>
             <div className="mb-2 flex items-baseline gap-2 px-1">
               <span className="eyebrow">{WEEKDAYS[i]}</span>
               <span className={`font-display text-lg tabular-nums ${d === today ? 'text-title underline decoration-2 underline-offset-4' : ''}`}>{Number(d.slice(8))}</span>
