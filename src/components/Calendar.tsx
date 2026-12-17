@@ -24,7 +24,7 @@ export function Calendar({ areas, refreshKey }: { areas: Area[]; refreshKey: num
   const dayTasks = tasks.filter((t) => t.due_date === selected)
 
   return (
-    <div className="w-full sm:w-72 space-y-4">
+    <div className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
           className="h-9 w-9 rounded-full text-muted transition-colors hover:bg-surface hover:text-ink" aria-label="Mes anterior">‹</button>
@@ -43,9 +43,9 @@ export function Calendar({ areas, refreshKey }: { areas: Area[]; refreshKey: num
           return (
             <button key={key} onClick={() => setSelected(key)}
               aria-label={key} aria-pressed={key === selected}
-              className={`flex h-10 flex-col items-center justify-center rounded-xl tabular-nums transition-colors duration-200 ${
+              className={`flex h-10 flex-col items-center justify-center rounded-full tabular-nums transition-colors duration-200 ${
                 key === selected ? 'bg-ink text-paper'
-                  : key === today ? 'font-semibold text-accent hover:bg-surface' : 'hover:bg-surface'
+                  : key === today ? 'font-semibold text-accent ring-1 ring-accent/40 hover:bg-surface' : 'hover:bg-surface'
               }`}>
               {n}
               <span className="flex h-1.5 gap-0.5">
