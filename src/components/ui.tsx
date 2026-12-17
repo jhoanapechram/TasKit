@@ -7,15 +7,34 @@ import type { Theme } from '../lib/useTheme'
 import type { Item, Kind } from '../lib/types'
 import { KINDS } from '../lib/types'
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-[20px] bg-panel shadow-1 ${className}`}>{children}</section>
+/** Hoja de papel; con tab muestra una pestaña de carpeta con un código (FILE_01 //) */
+export function Card({ children, className = '', tab }: { children: ReactNode; className?: string; tab?: string }) {
+  return (
+    <section className={`sheet ${tab ? 'has-tab' : ''} ${className}`}>
+      {tab && <span className="sheet-tab code" aria-hidden>{tab}</span>}
+      {children}
+    </section>
+  )
+}
+
+/** Código de barras decorativo, estable para cada texto */
+export function Barcode({ seed, className = '' }: { seed: string; className?: string }) {
+  let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const bars: number[] = []
+  for (let i = 0; i < 28; i++) { h = (h * 1103515245 + 12345) >>> 0; bars.push(1 + (h % 3)) }
+  let x = 0
+  return (
+    <svg aria-hidden viewBox="0 0 84 24" className={className} preserveAspectRatio="none">
+      {bars.map((w, i) => { const r = <rect key={i} x={x} y="0" width={w} height="24" fill={i % 2 ? 'transparent' : 'currentColor'} />; x += w; return r })}
+    </svg>
+  )
 }
 
 export function KindDot({ kind, className = '' }: { kind: Kind; className?: string }) {
   const c = KINDS[kind].color
   if (kind === 'deadline') return <span aria-hidden className={`inline-block h-2 w-2 rotate-45 ${className}`} style={{ background: c }} />
-  if (kind === 'event') return <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${className}`} style={{ background: c }} />
-  if (kind === 'reminder') return <span aria-hidden className={`inline-block h-2 w-2 rounded-full border-[1.5px] ${className}`} style={{ borderColor: c }} />
+  if (kind === 'event') return <span aria-hidden className={`inline-block h-2 w-2 rounded-md ${className}`} style={{ background: c }} />
+  if (kind === 'reminder') return <span aria-hidden className={`inline-block h-2 w-2 rounded-md border-[1.5px] ${className}`} style={{ borderColor: c }} />
   return <span aria-hidden className={`inline-block h-2 w-2 rounded-[2px] ${className}`} style={{ background: c }} />
 }
 
@@ -31,7 +50,7 @@ export function KindBadge({ kind }: { kind: Kind }) {
 export function Check({ item, onToggle, color }: { item: Item; onToggle: () => void; color?: string }) {
   const [anim, setAnim] = useState(0)
   const c = color ?? 'var(--k-task)'
-  const shape = item.kind === 'event' || item.kind === 'reminder' ? 'rounded-full' : 'rounded-[7px]'
+  const shape = item.kind === 'event' || item.kind === 'reminder' ? 'rounded-md' : 'rounded-[7px]'
   return (
     <button type="button"
       onClick={(e) => {
@@ -40,7 +59,7 @@ export function Check({ item, onToggle, color }: { item: Item; onToggle: () => v
       }}
       aria-label={item.done ? `Marcar “${item.title}” como pendiente` : `Completar “${item.title}”`}
       aria-pressed={item.done}
-      className="relative -m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+      className="relative -m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md"
     >
       <span key={anim}
         className={`relative flex h-[20px] w-[22px] items-center justify-center border-2 transition-colors duration-200 ${shape} ${item.done ? '' : 'border-line-strong hover:border-ink'} ${anim && item.done ? 'check-pop' : ''}`}
@@ -60,10 +79,10 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
   value: T; options: { value: T; label: string; icon?: IconName }[]; onChange: (v: T) => void; label: string; size?: 'sm' | 'md'
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-full bg-surface p-1 ${size === 'sm' ? 'text-[13px]' : 'text-[15px]'}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-md bg-surface p-1 ${size === 'sm' ? 'text-[13px]' : 'text-[15px]'}`}>
       {options.map((o) => (
         <button type="button" key={o.value} role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={`inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors duration-200 ${size === 'sm' ? 'h-9 px-3' : 'h-10 px-4'} ${
+          className={`inline-flex items-center gap-1.5 rounded-md font-semibold whitespace-nowrap transition-colors duration-200 ${size === 'sm' ? 'h-9 px-3' : 'h-10 px-4'} ${
             value === o.value ? 'bg-panel text-ink shadow-1' : 'text-muted hover:text-ink'}`}>
           {o.icon && <Icon name={o.icon} className="h-4 w-4" />}{o.label}
         </button>
@@ -75,11 +94,11 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
 /** Píldora día | noche (boceto) */
 export function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
   return (
-    <div role="radiogroup" aria-label="Tema" className="relative flex h-11 w-[6rem] rounded-full bg-surface p-[3px]">
-      <span aria-hidden className={`absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-[var(--brand)] transition-transform duration-300 ease-out-soft ${theme === 'night' ? 'translate-x-full' : ''}`} />
+    <div role="radiogroup" aria-label="Tema" className="relative flex h-11 w-[6rem] rounded-md bg-surface p-[3px]">
+      <span aria-hidden className={`absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-md bg-[var(--brand)] transition-transform duration-300 ease-out-soft ${theme === 'night' ? 'translate-x-full' : ''}`} />
       {(['day', 'night'] as const).map((t) => (
         <button key={t} role="radio" aria-checked={theme === t} aria-label={t === 'day' ? 'Tema día' : 'Tema noche'} onClick={() => onChange(t)}
-          className={`relative flex flex-1 items-center justify-center rounded-full transition-colors duration-300 ${theme === t ? 'text-[var(--on-brand)]' : 'text-muted hover:text-ink'}`}>
+          className={`relative flex flex-1 items-center justify-center rounded-md transition-colors duration-300 ${theme === t ? 'text-[var(--on-brand)]' : 'text-muted hover:text-ink'}`}>
           <Icon name={t === 'day' ? 'sun' : 'moon'} className="h-4 w-4" />
         </button>
       ))}
@@ -114,7 +133,7 @@ export function Modal({ open, onClose, label, children, width = 'max-w-lg' }: { 
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-6">
       <div className="backdrop-in absolute inset-0 bg-[rgb(15_37_82/.45)]" onClick={onClose} />
       <div ref={ref} role="dialog" aria-modal="true" aria-label={label}
-        className={`dialog-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] bg-panel shadow-2 sm:rounded-[28px] ${width}`}>
+        className={`dialog-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[10px] bg-panel shadow-2 sm:rounded-[8px] ${width}`}>
         {children}
       </div>
     </div>

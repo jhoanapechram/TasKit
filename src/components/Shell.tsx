@@ -68,12 +68,13 @@ function Sidebar({ route }: { route: Route }) {
       </a>
 
       <nav className="mt-4 space-y-0.5 px-3">
-        {NAV.map((n) => {
+        {NAV.map((n, idx) => {
           const on = isActive(route, n.route)
           return (
             <a key={n.label} href={href(n.route)} aria-current={on ? 'page' : undefined} title={n.label}
-              className={`relative flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors duration-150 max-lg:justify-center ${
-                on ? 'bg-[var(--brand)] font-semibold text-[var(--on-brand)]' : 'text-muted hover:bg-surface hover:text-ink'}`}>
+              className={`navtab relative flex h-11 items-center gap-3 px-4 text-[15px] transition-colors duration-150 max-lg:justify-center ${
+                on ? 'is-on font-semibold text-[var(--on-brand)]' : 'text-muted hover:text-ink'}`}>
+              <span className="code hidden w-5 opacity-60 lg:inline">0{idx + 1}</span>
               <Icon name={n.icon} />
               <span className="hidden lg:inline">{n.label}</span>
             </a>
@@ -83,7 +84,7 @@ function Sidebar({ route }: { route: Route }) {
 
       {/* Áreas (boceto: lista a la izquierda) */}
       <div className="mt-8 min-h-0 flex-1 overflow-y-auto px-3">
-        <p className="eyebrow mb-2 hidden px-4 lg:block">Tus áreas</p>
+        <p className="code mb-2 hidden px-4 text-muted lg:block">ARCHIVO // ÁREAS</p>
         <ul className="space-y-0.5">
           {areas.map((a) => {
             const on = route.name === 'area' && route.id === a.id
@@ -91,8 +92,8 @@ function Sidebar({ route }: { route: Route }) {
             return (
               <li key={a.id}>
                 <a href={href({ name: 'area', id: a.id })} title={a.name} aria-current={on ? 'page' : undefined}
-                  className={`flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors max-lg:justify-center ${on ? 'bg-surface font-semibold text-ink' : 'text-muted hover:bg-surface hover:text-ink'}`}>
-                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: a.color }} />
+                  className={`flex h-11 items-center gap-3 rounded-md px-4 text-[15px] transition-colors max-lg:justify-center ${on ? 'bg-surface font-semibold text-ink' : 'text-muted hover:bg-surface hover:text-ink'}`}>
+                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-md" style={{ background: a.color }} />
                   <span className="hidden flex-1 truncate lg:inline">{a.name}</span>
                   {n > 0 && <span className="hidden text-xs tabular-nums text-muted lg:inline">{n}</span>}
                 </a>
@@ -102,7 +103,7 @@ function Sidebar({ route }: { route: Route }) {
         </ul>
         <form className="mt-1 hidden lg:block" onSubmit={async (e) => { e.preventDefault(); const v = name.trim(); if (!v) return; const a = await addArea(v); setName(''); if (a) location.hash = href({ name: 'area', id: a.id }) }}>
           <label htmlFor="side-area" className="sr-only">Nueva área</label>
-          <div className="flex h-11 items-center gap-3 rounded-full px-4 text-[15px] text-muted focus-within:bg-surface">
+          <div className="flex h-11 items-center gap-3 rounded-md px-4 text-[15px] text-muted focus-within:bg-surface">
             <Icon name="plus" className="h-3.5 w-3.5" />
             <input id="side-area" value={name} onChange={(e) => setName(e.target.value)} placeholder="Agregar área"
               className="w-full bg-transparent text-ink outline-none placeholder:text-muted" />

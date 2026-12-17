@@ -8,7 +8,8 @@ import { Kit } from '../components/Kit'
 import { ItemRow, Sello } from '../components/ItemRow'
 import { MonthGrid, DayAgenda } from '../components/CalendarParts'
 import { Icon } from '../components/Icon'
-import { Card, Empty } from '../components/ui'
+import { Card, Empty, Barcode } from '../components/ui'
+import { BinderClip } from '../components/Folder'
 import { btn } from '../lib/styles'
 
 function greeting() {
@@ -73,11 +74,15 @@ export function Home() {
                 {first ? first[0].toUpperCase() : <Icon name="plus" className="h-4 w-4" />}
               </button>
             )}
-            <h2 className="font-display text-[2.5rem] font-extrabold leading-[.95] md:text-[3.5rem]">
+            <h2 className="font-display text-[2.4rem] font-extrabold leading-[.92] md:text-[3.6rem]">
               {greeting()}{first ? `, ${first}` : ''}.
             </h2>
           </div>
-          <p className="mt-4 max-w-md text-muted">
+          <div className="mt-4 flex items-center gap-3 text-muted" aria-hidden>
+            <span className="code">TASKIT_DAILY // {today.slice(8)}.{today.slice(5, 7)}.{today.slice(2, 4)}</span>
+            <Barcode seed={today} className="h-5 w-20 text-ink/70" />
+          </div>
+          <p className="mt-3 max-w-md text-muted">
             {loading ? 'Cargando tus actividades…' : overdue.length
               ? <>Tienes <b className="font-semibold text-ink">{todayPending} para hoy</b> y <b className="font-semibold text-accent-ink">{overdue.length} vencida{overdue.length > 1 ? 's' : ''}</b>.</>
               : <>Tienes <b className="font-semibold text-ink">{todayPending} para hoy</b> y {week.length} en los próximos 7 días.</>}
@@ -87,7 +92,7 @@ export function Home() {
         {/* Kit */}
         <figure className="flex items-end gap-3 md:flex-col md:items-center md:gap-1">
           <Kit mood={mood} size={112} />
-          <figcaption key={mood} aria-live="polite" className="view-in mb-6 max-w-[15rem] rounded-[20px] bg-panel px-4 py-3 text-[15px] shadow-1 md:order-first md:mb-0">
+          <figcaption key={mood} aria-live="polite" className="view-in mb-6 max-w-[15rem] rounded-[6px] bg-panel px-4 py-3 text-[15px] shadow-1 md:order-first md:mb-0">
             {kitLine(mood, pending.length, todayPending, items.length)}
           </figcaption>
         </figure>
@@ -102,11 +107,11 @@ export function Home() {
 
       <div id="chart" className={`expand ${chartOpen ? 'is-open' : ''}`} inert={!chartOpen}>
         <div>
-          <div className="grid grid-cols-3 gap-3 pb-4 pt-4 md:gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)]">
-            <Stat label="Pendientes" value={pending.length} hint={`${todayPending} para hoy`} />
-            <Stat label="Hechas en 7 días" value={doneWeek} hint="Sigue así" />
-            <Stat label="Próxima entrega" value={nextDeadline ? relative(nextDeadline.due_date!) : 'Ninguna'} hint={nextDeadline?.title ?? 'No tienes entregas'} small />
-            <Card className="col-span-3 p-5 lg:col-span-1">
+          <div className="grid grid-cols-3 items-start gap-3 pb-4 pt-4 md:gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)]">
+            <Stat code="FILE_01 //" label="Pendientes" value={pending.length} hint={`${todayPending} para hoy`} />
+            <Stat code="FILE_02 //" label="Hechas en 7 días" value={doneWeek} hint="Sigue así" />
+            <Stat code="FILE_03 //" label="Próxima entrega" value={nextDeadline ? relative(nextDeadline.due_date!) : 'Ninguna'} hint={nextDeadline?.title ?? 'No tienes entregas'} small />
+            <Card tab="ÁREAS // AVANCE" className="col-span-3 p-5 lg:col-span-1">
               <h3 className="mb-4 text-[17px] font-semibold">Avance por área</h3>
               {areas.length === 0 ? <p className="text-[15px] text-muted">Aún no tienes áreas. Crea una en Áreas.</p> : (
                 <ul className="space-y-2.5">
@@ -136,7 +141,7 @@ export function Home() {
 
       <div id="mini-cal" className={`expand ${calOpen ? 'is-open' : ''}`} inert={!calOpen}>
         <div>
-          <Card className="mt-4 grid gap-6 p-5 md:grid-cols-[minmax(0,22rem)_1fr] md:p-6">
+          <Card tab="CALENDARIO // MES" className="mt-4 grid gap-6 p-5 md:grid-cols-[minmax(0,22rem)_1fr] md:p-6">
             <div>
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-display text-lg font-bold text-title first-letter:uppercase">{new Date(month + 'T00:00').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</p>
@@ -155,9 +160,11 @@ export function Home() {
 
       {/* Hoy: la ficha del día es el objeto protagonista */}
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="lift min-w-0">
+        <div className="lift relative min-w-0">
+          <BinderClip className="absolute -top-6 right-16 z-10 h-14 w-12" />
           <section aria-labelledby="hoy-title" className="ficha grid min-h-[260px] grid-cols-[minmax(0,1fr)] sm:grid-cols-[104px_minmax(0,1fr)]">
-            <div className="flex items-center gap-4 px-5 py-4 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:py-6 sm:text-center">
+            <div className="flex items-center gap-4 bg-[color-mix(in_srgb,var(--kraft)_40%,transparent)] px-5 py-4 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:py-6 sm:text-center">
+              <span className="code text-muted max-sm:hidden">HOY //</span>
               <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-title sm:text-[52px]">{Number(today.slice(8))}</span>
               <span className="text-[13px] font-semibold capitalize text-muted">{parse(today).toLocaleDateString('es-MX', { weekday: 'long' })}<span className="sm:block"> {parse(today).toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')}</span></span>
               {todays.length > 0 && <span className="ml-auto text-[13px] tabular-nums text-muted sm:ml-0 sm:mt-3">{todays.filter((i) => i.done).length} de {todays.length}</span>}
@@ -185,7 +192,7 @@ export function Home() {
           </section>
         </div>
 
-        <Card className="p-2 sm:p-3">
+        <Card tab="AGENDA // 7 DÍAS" className="p-2 sm:p-3">
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <h3 className="text-[20px] font-semibold">Próximos 7 días</h3>
             <a href={href({ name: 'calendar' })} className={btn.ghost}>Ver agenda</a>
@@ -219,12 +226,12 @@ function Disclosure({ open, onClick, label, controls, side = 'left' }: { open: b
   )
 }
 
-function Stat({ label, value, hint, small }: { label: string; value: number | string; hint: string; small?: boolean }) {
+function Stat({ code, label, value, hint, small }: { code: string; label: string; value: number | string; hint: string; small?: boolean }) {
   return (
-    <Card className="flex min-w-0 flex-col justify-between p-4 md:p-5">
+    <Card tab={code} className="flex min-h-[150px] min-w-0 flex-col justify-between p-4 md:min-h-[180px] md:p-5">
       <p className="text-[15px] font-semibold">{label}</p>
       <div className="mt-3 md:mt-6">
-        <p className={`truncate font-display font-extrabold tabular-nums leading-none text-title first-letter:uppercase ${small ? 'text-xl md:text-2xl' : 'text-4xl md:text-5xl'}`}>{value}</p>
+        <p className={`truncate font-display font-extrabold tabular-nums leading-none text-title first-letter:uppercase ${small ? 'text-[17px] md:text-2xl' : 'text-4xl md:text-5xl'}`}>{value}</p>
         <p className="mt-2 truncate text-[13px] text-muted">{hint}</p>
       </div>
     </Card>

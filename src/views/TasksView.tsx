@@ -57,7 +57,9 @@ export function TasksView() {
         </div>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-[20px] bg-panel shadow-1">
+      <div className="sheet has-tab mt-8">
+        <span className="sheet-tab code" aria-hidden>REGISTRO // ACTIVIDADES</span>
+        <div className="overflow-hidden rounded-[6px]">
         {/* Encabezado de tabla (escritorio) */}
         <div className="hidden grid-cols-[4.75rem_minmax(0,1fr)_9rem_9rem_8rem_9rem] items-center border-b-2 border-dashed border-line px-2 text-muted md:grid">
           <span className="eyebrow px-3 py-3">Estado</span>
@@ -104,6 +106,7 @@ export function TasksView() {
         <div className="flex items-center justify-between border-t-2 border-dashed border-line px-3 py-2 text-muted">
           <button onClick={() => openEditor({})} className={btn.ghost}><Icon name="plus" className="h-4 w-4" />Agregar actividad</button>
           <span className="pr-2 text-[13px] tabular-nums">{rows.length === 1 ? '1 actividad' : `${rows.length} actividades`}</span>
+        </div>
         </div>
       </div>
     </div>

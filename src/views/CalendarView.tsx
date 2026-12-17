@@ -48,7 +48,7 @@ export function CalendarView() {
           const on = !hidden.has(k)
           return (
             <button key={k} aria-pressed={on} onClick={() => setHidden((h) => { const n = new Set(h); if (on) n.add(k); else n.delete(k); return n })}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${on ? 'bg-panel text-ink shadow-1' : 'border-[1.5px] border-dashed border-line-strong text-muted'}`}>
+              className={`inline-flex min-h-10 items-center gap-2 rounded-md px-3.5 text-[13px] font-semibold transition-colors ${on ? 'bg-panel text-ink shadow-1' : 'border-[1.5px] border-dashed border-line-strong text-muted'}`}>
               <KindDot kind={k} />{KINDS[k].plural}
             </button>
           )
@@ -63,19 +63,19 @@ export function CalendarView() {
           {mode === 'month' && (
             <>
               <div className="hidden md:block"><MonthGrid month={anchor} selected={selected} onSelect={select} items={visible} /></div>
-              <Card className="p-4 md:hidden"><MonthGrid compact month={anchor} selected={selected} onSelect={select} items={visible} /></Card>
+              <Card tab="CALENDARIO // MES" className="p-4 md:hidden"><MonthGrid compact month={anchor} selected={selected} onSelect={select} items={visible} /></Card>
             </>
           )}
           {mode === 'week' && <WeekGrid anchor={anchor} selected={selected} onSelect={select} items={visible} />}
           {mode === 'day' && (
-            <Card className="p-5 md:p-7"><DayAgenda date={anchor} items={visible} /></Card>
+            <Card tab="DÍA // AGENDA" className="p-5 md:p-7"><DayAgenda date={anchor} items={visible} /></Card>
           )}
         </div>
 
         {/* Panel del día seleccionado */}
         {mode !== 'day' && (
           <aside aria-label="Día seleccionado">
-            <Card key={selected} className="view-in p-5 lg:sticky lg:top-20"><DayAgenda date={selected} items={visible} /></Card>
+            <Card key={selected} tab={`DÍA // ${selected.slice(8)}.${selected.slice(5, 7)}`} className="view-in p-5 lg:sticky lg:top-24"><DayAgenda date={selected} items={visible} /></Card>
           </aside>
         )}
       </div>

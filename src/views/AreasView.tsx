@@ -165,7 +165,7 @@ export function AreaDetail({ id }: { id: string }) {
 
       <div className="relative mt-8">
         {/* Pestaña de la carpeta */}
-        <span className="absolute -top-7 left-8 rounded-t-xl px-5 pb-2 pt-1.5 text-[12px] font-bold text-[#2b1f28]/75" style={{ background: folderPaper(area.color, 45) }}>{code(index)}</span>
+        <span className="absolute -top-7 left-8 code rounded-t-md px-5 pb-2 pt-1.5 text-[#2b1f28]/75" style={{ background: folderPaper(area.color, 45) }}>{code(index)}</span>
         <div className="dossier grid grid-cols-[minmax(0,1fr)] gap-5 rounded-[14px] p-4 shadow-2 md:p-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-7"
           style={{ ['--folder' as string]: area.color }}>
 

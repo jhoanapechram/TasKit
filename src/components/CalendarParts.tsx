@@ -30,7 +30,7 @@ export function MonthGrid({ month, selected, onSelect, items, compact = false }:
       <div role="row" className="grid grid-cols-7">
         {WEEKDAYS.map((d) => <div key={d} role="columnheader" className="eyebrow pb-2 text-center">{compact ? d[0] : d}</div>)}
       </div>
-      <div className={`grid grid-cols-7 ${compact ? 'gap-y-1' : 'overflow-hidden rounded-[20px] bg-line gap-px shadow-1'}`}>
+      <div className={`grid grid-cols-7 ${compact ? 'gap-y-1' : 'sheet overflow-hidden bg-line gap-px'}`}>
         {rows.map((d) => {
           const inMonth = d.slice(5, 7) === month.slice(5, 7)
           const list = map.get(d) ?? []
@@ -87,12 +87,12 @@ export function WeekGrid({ anchor, selected, onSelect, items }: { anchor: string
   const start = startOfWeek(anchor)
   const today = todayIso()
   return (
-    <div className="grid gap-3 md:grid-cols-7 md:gap-px md:overflow-hidden md:rounded-[20px] md:bg-line md:shadow-1">
+    <div className="grid gap-3 md:grid-cols-7 md:gap-px md:overflow-hidden md:rounded-[6px] md:bg-line md:shadow-1">
       {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((d, i) => {
         const list = map.get(d) ?? []
         return (
           <div key={d} onClick={() => onSelect(d)}
-            className={`min-h-[120px] cursor-pointer rounded-[20px] bg-panel p-2 shadow-1 md:min-h-[420px] md:rounded-none md:shadow-none ${d === selected ? 'md:bg-surface' : 'hover:bg-surface/50'}`}>
+            className={`min-h-[120px] cursor-pointer rounded-[6px] bg-panel p-2 shadow-1 md:min-h-[420px] md:rounded-none md:shadow-none ${d === selected ? 'md:bg-surface' : 'hover:bg-surface/50'}`}>
             <div className="mb-2 flex items-baseline gap-2 px-1">
               <span className="eyebrow">{WEEKDAYS[i]}</span>
               <span className={`font-display text-lg tabular-nums ${d === today ? 'text-title underline decoration-2 underline-offset-4' : ''}`}>{Number(d.slice(8))}</span>

@@ -1,3 +1,13 @@
+# TasKit · Vibra de archivo (dic 2026)
+
+Toda la app se ve como un archivo de carpetas y expedientes, inspirado en las referencias de Jhoa.
+- Colores: mesa gris cálido `#d8d2c6`, hojas de papel `#f2eee5` con grano, kraft `#c2a77d`, oliva `#5d6b3f` (hecho), pizarra `#9aa6b5` (en espera), tinta `#1d1c1a`, óxido `#a8432a` (única acción y sello). Noche: cuarto oscuro `#151513` con hojas `#22211e`.
+- Tipografía: Archivo expandida (títulos y números), Instrument Sans (texto), Space Mono para códigos (`FILE_01 //`, `TASKIT_DAILY // 17.12.26`).
+- Piezas: hojas con pestaña de carpeta (`Card tab`), clips negros, cinta, nota adhesiva, código de barras, menú como etiquetas de archivo.
+- Áreas: archivero de carpetas en perspectiva; la carpeta se abre en un expediente.
+
+---
+
 # TasKit · Sistema de diseño (base: Aparta)
 
 > Vigente desde dic 2026. Sustituye al sistema "Washi" (abajo queda como historial).
