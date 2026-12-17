@@ -57,3 +57,11 @@ Silueta de tinta con pecho crema (`--kit-body`, `--kit-belly`). Estados: tranqui
 
 ## Checklist antes de publicar
 Contraste AA · foco visible · labels en todos los campos · iconos SVG (sin emojis) · día y noche · 390 / 900 / 1440px · `npm run build` y `npm run lint` sin avisos.
+
+## Capa de cuento de hadas
+- **Librero (Áreas):** cada área es un libro en un estante de madera. El lomo usa el color del área con bandas doradas (#e6c98a), título vertical en mincho, pendientes y un círculo de avance. Al pasar el cursor el libro se asoma.
+- **Abrir un libro:** sale del estante (260ms), viaja al centro girando hasta mostrar la portada (700ms), la tapa se abre con destellos (760ms) y se acerca hasta convertirse en el libro abierto. Sonidos: roce + arpa, glissando + página + campanita.
+- **Libro abierto (detalle):** dos páginas con renglones; izquierda portadilla (nombre, avance, color de tapa), derecha actividades ("páginas"). La página derecha entra pasando.
+- **Transiciones entre pantallas:** View Transitions; la pantalla nueva entra como hoja que pasa (520ms) con sonido de papel.
+- **Completar:** destellos dorados desde la casilla + campanitas pentatónicas con reverberación.
+- Todo se desactiva con `prefers-reduced-motion`; los sonidos con el botón de sonido.

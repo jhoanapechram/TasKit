@@ -1,5 +1,6 @@
 // Primitivas de interfaz reutilizables.
 import { btn } from '../lib/styles'
+import { sparkleAt } from '../lib/sparkle'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { isMuted, onMuteChange, setMuted, playConfirm } from '../lib/sound'
@@ -34,7 +35,11 @@ export function Check({ item, onToggle, color }: { item: Item; onToggle: () => v
   const shape = item.kind === 'event' || item.kind === 'reminder' ? 'rounded-full' : 'rounded-[7px]'
   return (
     <button type="button"
-      onClick={(e) => { e.stopPropagation(); setAnim((n) => n + 1); onToggle() }}
+      onClick={(e) => {
+        e.stopPropagation(); setAnim((n) => n + 1)
+        if (!item.done) { const r = e.currentTarget.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 10) }
+        onToggle()
+      }}
       aria-label={item.done ? `Marcar “${item.title}” como pendiente` : `Completar “${item.title}”`}
       aria-pressed={item.done}
       className="relative -m-2 flex h-10 w-10 shrink-0 items-center justify-center"

@@ -168,3 +168,49 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* ============ Cuento de hadas: librero, libros y transiciones ============ */
+
+/* Transición entre pantallas: la página nueva entra como una hoja que pasa */
+::view-transition-old(root) { animation: vt-out 360ms cubic-bezier(.4,0,1,1) both; }
+::view-transition-new(root) { animation: vt-in 520ms var(--ease-out-soft) both; transform-origin: left center; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(-14px); filter: blur(2px); } }
+@keyframes vt-in { from { opacity: 0; transform: perspective(1400px) rotateY(-9deg) translateX(18px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+/* La barra lateral no se mueve en la transición */
+aside[aria-label="Navegación"] { view-transition-name: sidebar; }
+::view-transition-old(sidebar), ::view-transition-new(sidebar) { animation: none; }
+
+/* Estante */
+.shelf-board { height: 14px; margin-top: -1px; border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--kincha, #b8893b) 30%, var(--panel)) 0, color-mix(in srgb, #8a6a45 45%, var(--panel)) 100%);
+  box-shadow: 0 10px 18px -10px rgb(0 0 0 / .35); }
+.dark .shelf-board { background: linear-gradient(180deg, #3b3127, #2a231c); }
+
+/* Libros: entran uno a uno y se asoman al pasar el cursor */
+.book { animation: book-in 520ms var(--ease-out-soft) both; }
+@keyframes book-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; } }
+.book .book-spine { transition: transform 320ms var(--ease-out-soft), box-shadow 320ms; box-shadow: inset -2px 0 4px rgb(0 0 0 / .18), 2px 0 0 rgb(0 0 0 / .06); }
+.book:hover .book-spine, .book:focus-visible .book-spine { transform: translateY(-14px); box-shadow: inset -2px 0 4px rgb(0 0 0 / .18), 0 14px 18px -10px rgb(0 0 0 / .35); }
+.book::after { content: ""; position: absolute; left: 50%; top: -10px; width: 4px; height: 4px; border-radius: 50%; background: #e6c98a; opacity: 0; transition: opacity 300ms, transform 600ms; }
+.book:hover::after { opacity: 1; transform: translateY(-14px); }
+
+/* Destellos */
+.sparkle { position: fixed; z-index: 60; width: 10px; height: 10px; margin: -5px 0 0 -5px; pointer-events: none;
+  background: radial-gradient(circle, #fff6d8 0 20%, #e6c98a 40%, transparent 70%);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: sparkle 1s var(--ease-out-soft) both; }
+@keyframes sparkle { 0% { opacity: 0; transform: translate(0, 0) scale(0) rotate(0); } 20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(120deg); } }
+
+/* Libro abierto (detalle de área) */
+.open-book { background: var(--panel); box-shadow: var(--shadow-2); }
+.open-book .page { background-image: linear-gradient(transparent 0 calc(100% - 1px), color-mix(in srgb, var(--line) 50%, transparent) 0); background-size: 100% 2.2rem; }
+.open-book .page-left { background-color: color-mix(in srgb, var(--panel) 92%, #e8dcc4); }
+@media (min-width: 1024px) {
+  .open-book .page-left { box-shadow: inset -24px 0 30px -26px rgb(0 0 0 / .35); }
+  .open-book .page-right { box-shadow: inset 24px 0 30px -26px rgb(0 0 0 / .3); }
+}
+.book-open-in { animation: book-open-in 700ms var(--ease-out-soft) both; }
+@keyframes book-open-in { from { opacity: 0; transform: scale(.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.book-open-in .page-right { animation: page-turn 800ms var(--ease-out-soft) 120ms both; transform-origin: left center; }
+@keyframes page-turn { from { transform: perspective(1600px) rotateY(-28deg); opacity: .2; } to { transform: none; opacity: 1; } }
