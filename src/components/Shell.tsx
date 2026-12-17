@@ -88,7 +88,7 @@ export function Shell({ route, theme, setTheme, title, children }: {
 
       {/* Celular */}
       <div className="min-h-screen pb-24 md:hidden">
-        <header className="mob-head sticky top-0 z-30" style={{ background: FOLDERS[active].strip, color: FOLDERS[active].ink }}>
+        <header className="mob-head sticky top-0 z-30" style={{ backgroundColor: FOLDERS[active].strip, color: FOLDERS[active].ink }}>
           <div className="flex h-14 items-center gap-2 px-3">
             <a href="#/" aria-label="TasKit, inicio"><Hanko className="h-8 w-8" /></a>
             <div className="min-w-0 leading-tight">
@@ -128,7 +128,7 @@ function TabBar({ route }: { route: Route }) {
       <div className="grid h-16 grid-cols-4 items-end gap-1 px-1">
         {tabs.map((n, i) => n ? (
           <a key={n.label} href={href(n.route)} aria-current={isActive(route, n.route) ? 'page' : undefined}
-            style={{ background: FOLDERS[sectionOf(n.route)].strip, color: FOLDERS[sectionOf(n.route)].ink }}
+            style={{ backgroundColor: FOLDERS[sectionOf(n.route)].strip, color: FOLDERS[sectionOf(n.route)].ink }}
             className={`mob-tab flex flex-col items-center justify-center gap-0.5 rounded-t-md text-[13px] font-bold uppercase transition-[height] ${isActive(route, n.route) ? 'h-16' : 'h-12 opacity-85'}`}>
             <span className="code text-[9px] opacity-70">{FOLDERS[sectionOf(n.route)].code.replace(' //', '')}</span>{n.label}
           </a>

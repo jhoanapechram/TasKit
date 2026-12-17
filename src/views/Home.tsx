@@ -88,6 +88,7 @@ export function Home() {
         {/* Bitácora de hoy */}
         <section aria-labelledby="log-title" className="sheet has-tab log-sheet">
           <span className="sheet-tab code" aria-hidden>LOG // HOY</span>
+          <span aria-hidden className="tape -top-3 right-10 z-10 rotate-[4deg]" />
           <div className="flex items-baseline justify-between px-5 pt-5 md:px-7">
             <h3 id="log-title" className="font-display text-[28px] font-extrabold uppercase leading-none">Bitácora</h3>
             <span className="code text-muted">{todays.filter((i) => i.done).length}/{todays.length} hechas</span>
@@ -128,6 +129,7 @@ export function Home() {
                 const dd = parse(day)
                 return (
                   <li key={day} className="sheet has-tab relative" style={{ transform: `rotate(${n % 2 ? 0.6 : -0.5}deg)`, zIndex: n + 1 }}>
+                    {n === 0 && <span aria-hidden className="tape -top-2 right-8 z-10 rotate-[-6deg]" />}
                     <span className="sheet-tab code" aria-hidden style={{ left: `${18 + (n % 3) * 70}px` }}>{dd.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '').toUpperCase()} {pad(dd.getDate())}</span>
                     <div className="flex items-start gap-4 px-5 py-4">
                       <span className="font-display text-[40px] font-extrabold leading-none tabular-nums">{pad(dd.getDate())}</span>
