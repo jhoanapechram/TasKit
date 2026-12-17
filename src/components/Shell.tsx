@@ -74,7 +74,7 @@ function Sidebar({ route }: { route: Route }) {
           return (
             <a key={n.label} href={href(n.route)} aria-current={on ? 'page' : undefined} title={n.label}
               className={`relative flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors duration-150 max-lg:justify-center ${
-                on ? 'bg-[#16336f] font-semibold text-[#fffdf6] dark:bg-[#efedde] dark:text-[#16336f]' : 'text-muted hover:bg-surface hover:text-ink'}`}>
+                on ? 'bg-[var(--brand)] font-semibold text-[var(--on-brand)]' : 'text-muted hover:bg-surface hover:text-ink'}`}>
               <Icon name={n.icon} />
               <span className="hidden lg:inline">{n.label}</span>
             </a>

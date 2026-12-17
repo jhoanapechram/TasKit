@@ -27,7 +27,7 @@ export function Toasts() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
       {toasts.map((t) => (
-        <div key={t.id} className="toast-in pointer-events-auto flex min-h-12 items-center gap-3 rounded-full bg-[#16336f] py-1.5 pl-5 pr-2 text-[15px] text-[#fffdf6] shadow-[var(--shadow-float)] dark:bg-[#efedde] dark:text-[#16336f]">
+        <div key={t.id} className="toast-in pointer-events-auto flex min-h-12 items-center gap-3 rounded-full bg-[var(--brand)] py-1.5 pl-5 pr-2 text-[15px] text-[var(--on-brand)] shadow-[var(--shadow-float)]">
           <Icon name="check" className="h-4 w-4 opacity-70" />
           <span>{t.text}</span>
           {t.action && (

@@ -42,8 +42,8 @@ export function MonthGrid({ month, selected, onSelect, items, compact = false }:
               <button key={d} role="gridcell" aria-selected={isSel} aria-label={`${longDate(d)}${pending.length ? `, ${pending.length} pendientes` : ''}`}
                 onClick={() => onSelect(d)}
                 className={`relative mx-auto flex h-11 w-11 flex-col items-center justify-center rounded-full text-sm tabular-nums transition-colors duration-150 ${
-                  isSel ? 'text-[#fffdf6] dark:text-[#16336f]' : inMonth ? 'hover:bg-surface' : 'text-muted/50 hover:bg-surface'}`}>
-                {isSel && <span key={d} aria-hidden className="day-pick absolute inset-0 rounded-full bg-[#16336f] dark:bg-[#efedde]" />}
+                  isSel ? 'text-[var(--on-brand)]' : inMonth ? 'hover:bg-surface' : 'text-muted/50 hover:bg-surface'}`}>
+                {isSel && <span key={d} aria-hidden className="day-pick absolute inset-0 rounded-full bg-[var(--brand)]" />}
                 <span className={`relative ${isToday && !isSel ? 'font-bold text-title underline decoration-2 underline-offset-4' : ''}`}>{Number(d.slice(8))}</span>
                 <span className="relative mt-0.5 flex h-1.5 gap-[3px]">
                   {pending.slice(0, 3).map((i) => <span key={i.id} className="h-1 w-1 rounded-full" style={{ background: isSel ? 'currentColor' : color(i) ?? 'var(--ink)' }} />)}
@@ -57,7 +57,7 @@ export function MonthGrid({ month, selected, onSelect, items, compact = false }:
               className={`group relative min-h-[104px] cursor-pointer p-1.5 transition-colors duration-150 ${inMonth ? 'bg-panel' : 'bg-paper'} ${isSel ? 'bg-surface' : 'hover:bg-surface/60'}`}>
               <div className="flex items-center justify-between px-1">
                 <span className={`relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] tabular-nums ${
-                  isToday ? 'bg-[#16336f] font-semibold text-[#fffdf6] dark:bg-[#efedde] dark:text-[#16336f]' : inMonth ? '' : 'text-muted/50'}`}>
+                  isToday ? 'bg-[var(--brand)] font-semibold text-[var(--on-brand)]' : inMonth ? '' : 'text-muted/50'}`}>
                   {isSel && !isToday && <span key={d} aria-hidden className="day-pick absolute inset-0 rounded-full ring-1 ring-ink" />}
                   {Number(d.slice(8))}
                 </span>

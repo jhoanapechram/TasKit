@@ -40,7 +40,7 @@ export function Kit({ mood, size = 120, className = '' }: { mood: Mood; size?: n
             </g>
           )}
           {!sad && (
-            <g fill="var(--lila)" opacity=".8">
+            <g fill="var(--blush)" opacity=".8">
               <ellipse cx="40" cy="59" rx="4" ry="2.2" /><ellipse cx="80" cy="59" rx="4" ry="2.2" />
             </g>
           )}
@@ -66,9 +66,9 @@ export function Kit({ mood, size = 120, className = '' }: { mood: Mood; size?: n
 export function Hanko({ className = 'h-9 w-9' }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <rect x="1" y="1" width="38" height="38" rx="11" fill="#16336f" />
-      <path d="M11 27 Q11 13 14 11 Q17 12 20 17 Q23 12 26 11 Q29 13 29 27 Q29 31 20 31 Q11 31 11 27Z" fill="none" stroke="#fffdf6" strokeWidth="2.2" strokeLinejoin="round" />
-      <g fill="#fffdf6"><circle cx="16.5" cy="23" r="1.4" /><circle cx="23.5" cy="23" r="1.4" /></g>
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="var(--brand)" />
+      <path d="M11 27 Q11 13 14 11 Q17 12 20 17 Q23 12 26 11 Q29 13 29 27 Q29 31 20 31 Q11 31 11 27Z" fill="none" stroke="var(--on-brand)" strokeWidth="2.2" strokeLinejoin="round" />
+      <g fill="var(--on-brand)"><circle cx="16.5" cy="23" r="1.4" /><circle cx="23.5" cy="23" r="1.4" /></g>
     </svg>
   )
 }

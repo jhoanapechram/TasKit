@@ -25,58 +25,72 @@
    Ver design-system/MASTER.md
    ============================================================ */
 :root {
-  --indigo: #16336f;        /* marca, títulos */
-  --indigo-deep: #0f2552;
-  --indigo-soft: #24468c;
-  --lila: #b1bee2;          /* pendiente, punteados */
-  --lila-soft: #d6def2;
-  --paper: #efedde;         /* hueso: fondo */
-  --paper-2: #e2dfcb;
-  --panel: #fffdf6;         /* papel: fichas y tarjetas */
-  --surface: #e8e5d3;       /* hover, controles */
-  --line: #d9d6c4;          /* perforación sobre papel */
-  --line-strong: #7f8fc0;   /* bordes de campos (3:1) */
-  --muted: #55554f;         /* ≥ 4.5:1 sobre hueso y papel */
-  --ink: #1c1c1a;           /* carbón */
-  --title: #16336f;         /* títulos en claro */
-  --accent: #d8361a;        /* rojo: el único acento (fondo de botón principal) */
-  --accent-ink: #c2321a;    /* rojo para texto */
-  --nopal: #e83a1c;         /* sello */
-  --on-accent: #fffdf6;
-  --k-task: #16336f;
-  --k-deadline: #d8361a;
-  --k-event: #24468c;
-  --k-reminder: #6f80b8;
-  --kit-fill: var(--paper);
-  --shadow-1: 0 12px 32px rgba(13, 32, 80, 0.1), 0 1px 3px rgba(13, 32, 80, 0.06);
-  --shadow-2: 0 30px 70px rgba(13, 32, 80, 0.16), 0 2px 6px rgba(13, 32, 80, 0.06);
-  --shadow-float: 0 24px 60px rgba(13, 32, 80, 0.28);
-  --bg-image: linear-gradient(160deg, #f6f4e8 0%, #efedde 60%, #e8e5d3 100%);
+  /* Paleta pastel: rosa (día), azul cielo (noche), verde menta (hecho) */
+  --brand: #5b3a52;         /* ciruela: marca, navegación activa */
+  --on-brand: #fffafa;
+  --indigo: #5b3a52;        /* nombre histórico: color oscuro de marca */
+  --indigo-soft: #8a5a78;
+  --lila: #a9dcf2;          /* azul cielo: en espera */
+  --lila-soft: #d7effa;
+  --mint: #8fd17a;          /* verde menta: hecho */
+  --mint-deep: #3f8a3a;
+  --blush: #f59bb0;
+  --paper: #f6b9bb;         /* rosa pastel: fondo */
+  --paper-2: #f2a6aa;
+  --panel: #fffafa;         /* tarjetas blancas */
+  --surface: #fde7e8;
+  --line: #f2cfd2;
+  --line-strong: #c9808b;   /* bordes de campos (3:1 sobre blanco) */
+  --muted: #5e3c48;
+  --ink: #2b1f28;
+  --title: #4a2840;
+  --accent: #c8325a;        /* rosa frambuesa: el único acento de acción */
+  --accent-ink: #b02a4f;
+  --nopal: #d6305a;         /* sello */
+  --on-accent: #ffffff;
+  --k-task: #5b3a52;
+  --k-deadline: #c8325a;
+  --k-event: #2f86b0;
+  --k-reminder: #3f8a3a;
+  --kit-fill: #fffafa;
+  --toast-action: #ffc2d1;
+  --shadow-1: 0 12px 32px rgba(150, 60, 80, 0.12), 0 1px 3px rgba(150, 60, 80, 0.08);
+  --shadow-2: 0 30px 70px rgba(150, 60, 80, 0.18), 0 2px 6px rgba(150, 60, 80, 0.08);
+  --shadow-float: 0 24px 60px rgba(120, 40, 70, 0.3);
+  --bg-image: linear-gradient(160deg, #f9c9c8 0%, #f6b6b8 55%, #f2a4aa 100%);
   color-scheme: light;
 }
 .dark {
-  --paper: #102856;
-  --paper-2: #0f2552;
-  --panel: #1d3e82;
-  --surface: #27498f;
-  --line: #3a5ca0;
-  --line-strong: #8fa0d2;
-  --muted: #c9cde0;         /* hueso al 70 % sobre azul marino */
-  --ink: #fffdf6;
-  --title: #fffdf6;
-  --accent: #fd492a;
-  --accent-ink: #ffa08c;
-  --nopal: #ff6a4f;
-  --on-accent: #1c1c1a;
-  --k-task: #fffdf6;
-  --k-deadline: #ff7a60;
-  --k-event: #b1bee2;
-  --k-reminder: #d6def2;
-  --kit-fill: var(--paper);
-  --shadow-1: 0 12px 32px rgba(4, 12, 34, 0.35), 0 1px 3px rgba(4, 12, 34, 0.3);
-  --shadow-2: 0 30px 70px rgba(4, 12, 34, 0.5), 0 2px 6px rgba(4, 12, 34, 0.3);
-  --shadow-float: 0 24px 60px rgba(4, 12, 34, 0.6);
-  --bg-image: linear-gradient(160deg, #1d3f86 0%, #16336f 45%, #112a5d 100%);
+  --brand: #fffafa;
+  --on-brand: #2f6580;
+  --indigo: #fffafa;
+  --indigo-soft: #d7effa;
+  --lila: #bfe8f8;
+  --lila-soft: #4783a0;
+  --blush: #f59bb0;
+  --paper: #2f6580;         /* azul cielo profundo */
+  --paper-2: #2c5f78;
+  --panel: #3b7795;
+  --surface: #4884a1;
+  --line: #5c94af;
+  --line-strong: #b8dff0;
+  --muted: #dcedf5;
+  --ink: #ffffff;
+  --title: #ffffff;
+  --accent: #ff7f9e;
+  --accent-ink: #ffc2d1;
+  --nopal: #ff9bb3;
+  --on-accent: #2b1f28;
+  --k-task: #ffffff;
+  --k-deadline: #ffa3b8;
+  --k-event: #bfe8f8;
+  --k-reminder: #b6eaa3;
+  --kit-fill: #3b7795;
+  --toast-action: #c8325a;
+  --shadow-1: 0 12px 32px rgba(10, 40, 60, 0.3), 0 1px 3px rgba(10, 40, 60, 0.25);
+  --shadow-2: 0 30px 70px rgba(10, 40, 60, 0.45), 0 2px 6px rgba(10, 40, 60, 0.25);
+  --shadow-float: 0 24px 60px rgba(10, 40, 60, 0.55);
+  --bg-image: linear-gradient(160deg, #5194b3 0%, #3a7593 50%, #2b5d76 100%);
   color-scheme: dark;
 }
 
@@ -95,6 +109,7 @@
   --color-indigo: var(--indigo);
   --color-lila: var(--lila);
   --color-lila-soft: var(--lila-soft);
+  --color-mint: var(--mint);
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Unbounded TasKit", "Instrument Sans Variable", ui-sans-serif, sans-serif;
   --shadow-1: var(--shadow-1);
@@ -120,7 +135,7 @@ p { text-wrap: pretty; }
 input, textarea { caret-color: var(--accent); }
 button, [role="button"], select, label[for], input[type="date"], input[type="time"], a { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-::selection { background: color-mix(in srgb, var(--lila) 70%, transparent); color: #0f2552; }
+::selection { background: color-mix(in srgb, var(--lila) 70%, transparent); color: #2b1f28; }
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator { opacity: .6; }
 .dark input[type="date"]::-webkit-calendar-picker-indicator,
@@ -132,7 +147,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .6; }
 
 /* ---------- Firma: perforación, ficha y sello ---------- */
 .perf { position: relative; height: 0; border-top: 2px dashed color-mix(in srgb, var(--indigo) 28%, transparent); }
-.dark .perf { border-top-color: rgba(239, 237, 222, 0.3); }
+.dark .perf { border-top-color: rgba(255, 255, 255, 0.35); }
 .perf--muescas::before, .perf--muescas::after { content: ""; position: absolute; top: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--perf-bg, var(--paper)); }
 .perf--muescas::before { left: -14px; } .perf--muescas::after { right: -14px; }
 
@@ -162,11 +177,10 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .6; }
   }
   .ficha::before { left: calc(var(--notch) + 8px); right: calc(var(--notch) + 8px); top: calc(var(--cuty) - 1px); bottom: auto; border-left: 0; border-top: 2px dashed var(--line); }
 }
-.ficha--espera { background: linear-gradient(160deg, #c3cdea 0%, #b1bee2 100%); color: #0f2552; }
-.dark .ficha--espera { background: linear-gradient(160deg, #2a4b92 0%, #24468c 100%); color: var(--ink); }
+.ficha--espera { background: linear-gradient(160deg, #c7e9f7 0%, #a9dcf2 100%); color: #2b1f28; }
 /* La sombra de un objeto con máscara va en el padre */
-.lift { filter: drop-shadow(0 14px 28px rgba(13, 32, 80, 0.14)); }
-.dark .lift { filter: drop-shadow(0 14px 28px rgba(4, 12, 34, 0.45)); }
+.lift { filter: drop-shadow(0 14px 28px rgba(150, 60, 80, 0.16)); }
+.dark .lift { filter: drop-shadow(0 14px 28px rgba(10, 40, 60, 0.4)); }
 
 /* Sello: el momento con autor (al completar) */
 .sello {
@@ -187,12 +201,12 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .6; }
 
 /* Insignias de estado: sólido = hecho, punteado = en espera, rojo = actuar */
 .estado { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .15rem .6rem .15rem .45rem; font-size: .8125rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
-.estado--hecho { background: var(--indigo); color: #fffdf6; }
-.estado--espera { border: 1.5px dashed var(--indigo-soft); color: var(--indigo); }
+.estado--hecho { background: var(--mint-deep); color: #ffffff; }
+.estado--espera { border: 1.5px dashed #2f86b0; color: #1f6a8f; background: color-mix(in srgb, var(--lila-soft) 60%, transparent); }
 .estado--fin { color: var(--muted); padding-left: .1rem; }
 .estado--accion { background: var(--accent); color: var(--on-accent); }
-.dark .estado--hecho { background: #efedde; color: #16336f; }
-.dark .estado--espera { border-color: var(--lila); color: var(--lila); }
+.dark .estado--hecho { background: #b6eaa3; color: #1f3b1c; }
+.dark .estado--espera { border-color: var(--lila); color: var(--lila); background: transparent; }
 
 /* Botones en píldora */
 @layer components {
@@ -201,13 +215,11 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .6; }
   .btn:hover:not(:disabled) { transform: translateY(-1px); }
   .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { cursor: not-allowed; }
-  .btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 22px rgba(253, 73, 42, 0.26); }
-  .btn--primary:hover:not(:disabled) { background: #c42e14; color: #fffdf6; box-shadow: 0 12px 28px rgba(253, 73, 42, 0.32); }
+  .btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 22px rgba(200, 50, 90, 0.28); }
+  .btn--primary:hover:not(:disabled) { background: #a92a4c; color: #ffffff; box-shadow: 0 12px 28px rgba(200, 50, 90, 0.34); }
   .btn--primary:disabled { background: var(--lila-soft); color: rgba(28, 28, 26, 0.45); box-shadow: none; }
-  .btn--dark { background: var(--indigo); color: #fffdf6; box-shadow: 0 8px 22px rgba(13, 32, 80, 0.22); }
-  .btn--dark:hover:not(:disabled) { background: #1b3d82; }
-  .dark .btn--dark { background: #efedde; color: #16336f; }
-  .dark .btn--dark:hover:not(:disabled) { background: #fffdf6; }
+  .btn--dark { background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-1); }
+  .btn--dark:hover:not(:disabled) { filter: brightness(1.1); }
   .btn--outline { border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); background: transparent; }
   .btn--outline:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
   .btn--ghost { background: transparent; font-weight: 600; color: var(--muted); padding-inline: .85rem; }
@@ -217,11 +229,11 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .6; }
 
   .field { width: 100%; border-radius: 16px; border: 2px solid var(--line-strong); background: var(--panel); color: var(--ink);
     padding: .7rem 1rem; font-size: 1.0625rem; min-height: 3rem; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
-  .field::placeholder { color: #6f6f68; }
-  .dark .field::placeholder { color: #aab3d3; }
-  .field:focus, .field:focus-visible { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(177, 190, 226, 0.55); }
+  .field::placeholder { color: #8a6b74; }
+  .dark .field::placeholder { color: #cfe6f1; }
+  .field:focus, .field:focus-visible { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(169, 220, 242, 0.6); }
   .dark .field:focus { border-color: var(--lila); }
-  .field[aria-invalid="true"] { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(253, 73, 42, 0.15); animation: shake 300ms ease; }
+  .field[aria-invalid="true"] { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(200, 50, 90, 0.15); animation: shake 300ms ease; }
   @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 }
 
@@ -338,3 +350,12 @@ aside[aria-label="Navegación"] { view-transition-name: sidebar; }
 @keyframes book-open-in { from { opacity: 0; transform: scale(.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .book-open-in .page-right { animation: page-turn 800ms var(--ease-out-soft) 120ms both; transform-origin: left center; }
 @keyframes page-turn { from { transform: perspective(1600px) rotateY(-28deg); opacity: .2; } to { transform: none; opacity: 1; } }
+
+/* Nubes suaves de fondo (paleta pastel) */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(60px 34px at 82% 16%, rgb(255 255 255 / .55), transparent 70%),
+    radial-gradient(90px 44px at 88% 19%, rgb(255 255 255 / .45), transparent 70%),
+    radial-gradient(120px 50px at 30% 92%, rgb(255 255 255 / .35), transparent 70%),
+    radial-gradient(70px 30px at 38% 88%, rgb(255 255 255 / .4), transparent 70%); }
+.dark body::before { opacity: .35; }

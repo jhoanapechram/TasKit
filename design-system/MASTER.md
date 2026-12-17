@@ -20,9 +20,10 @@
 | Áreas (librero) | Operar con un momento animado |
 | Tema noche | Azul marino (superficies de Experiencia) |
 
-## Tokens
-Hueso `#efedde` (fondo), papel `#fffdf6` (fichas), azul marino `#16336f` (marca, títulos), periwinkle `#b1bee2` (en espera),
-rojo `#d8361a` (único acento: acción principal, vencidas, sello), carbón `#1c1c1a`, secundario `#55554f`.
+## Tokens (paleta pastel, dic 2026)
+Día: rosa pastel `#f6b9bb` (fondo con nubes), tarjetas blancas `#fffafa`, ciruela `#5b3a52` (marca), azul cielo `#a9dcf2` (en espera),
+verde menta `#8fd17a` / `#3f8a3a` (hecho), frambuesa `#c8325a` (único acento de acción y sello), tinta `#2b1f28`.
+Noche: azul cielo profundo `#2f6580` con tarjetas `#3b7795`, texto blanco y acento rosa `#ff7f9e`.
 Tipografías: Unbounded (títulos, números, sello; size-adjust 72 %) e Instrument Sans (todo lo demás).
 Radios: ficha 28 px, tarjetas 20 px, campos 16 px, controles en píldora. Una sola sombra suave; sin borde + sombra.
 

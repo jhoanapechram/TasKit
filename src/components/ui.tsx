@@ -76,10 +76,10 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
 export function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
   return (
     <div role="radiogroup" aria-label="Tema" className="relative flex h-11 w-[6rem] rounded-full bg-surface p-[3px]">
-      <span aria-hidden className={`absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-[#16336f] dark:bg-[#efedde] transition-transform duration-300 ease-out-soft ${theme === 'night' ? 'translate-x-full' : ''}`} />
+      <span aria-hidden className={`absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-[var(--brand)] transition-transform duration-300 ease-out-soft ${theme === 'night' ? 'translate-x-full' : ''}`} />
       {(['day', 'night'] as const).map((t) => (
         <button key={t} role="radio" aria-checked={theme === t} aria-label={t === 'day' ? 'Tema día' : 'Tema noche'} onClick={() => onChange(t)}
-          className={`relative flex flex-1 items-center justify-center rounded-full transition-colors duration-300 ${theme === t ? 'text-[#fffdf6] dark:text-[#16336f]' : 'text-muted hover:text-ink'}`}>
+          className={`relative flex flex-1 items-center justify-center rounded-full transition-colors duration-300 ${theme === t ? 'text-[var(--on-brand)]' : 'text-muted hover:text-ink'}`}>
           <Icon name={t === 'day' ? 'sun' : 'moon'} className="h-4 w-4" />
         </button>
       ))}
