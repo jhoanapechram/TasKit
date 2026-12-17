@@ -1,3 +1,39 @@
+# TasKit · Sistema de diseño (base: Aparta)
+
+> Vigente desde dic 2026. Sustituye al sistema "Washi" (abajo queda como historial).
+
+## Producto
+- Qué hace: organiza tareas, entregas, eventos y recordatorios escolares por áreas (materias).
+- Quién: estudiantes y sus amigos, cada quien con su propio enlace.
+- Dónde: celular entre clases y laptop al estudiar.
+
+## Objeto protagonista: la ficha de tarea
+- Ficha horizontal con talón (fecha en Unbounded) y perforación con muescas (`.ficha`, `.lift`). En celular el talón va arriba.
+- Momento con autor: el sello "Hecha" cae al completar (`.sello--in`, 420 ms, golpe grave + dos campanitas). Si terminas todo lo de hoy cae "¡Día cumplido!".
+- Áreas conserva el librero: el libro que se abre es el momento de esa pantalla.
+
+## Modo de cada pantalla
+| Pantalla | Modo |
+|---|---|
+| Inicio | Operar (la ficha de Hoy es el objeto) |
+| Calendario, Tareas | Operar, denso y quieto |
+| Áreas (librero) | Operar con un momento animado |
+| Tema noche | Azul marino (superficies de Experiencia) |
+
+## Tokens
+Hueso `#efedde` (fondo), papel `#fffdf6` (fichas), azul marino `#16336f` (marca, títulos), periwinkle `#b1bee2` (en espera),
+rojo `#d8361a` (único acento: acción principal, vencidas, sello), carbón `#1c1c1a`, secundario `#55554f`.
+Tipografías: Unbounded (títulos, números, sello; size-adjust 72 %) e Instrument Sans (todo lo demás).
+Radios: ficha 28 px, tarjetas 20 px, campos 16 px, controles en píldora. Una sola sombra suave; sin borde + sombra.
+
+## Reglas
+- Un botón rojo por pantalla ("Agregar actividad"). Lo demás: azul, contorno o fantasma.
+- Estados: sólido = hecha, punteado = pronto, rojo con ícono = vencida.
+- Sin mayúsculas sostenidas, sin "·" para unir datos, sin barras laterales de color, sin flechas de texto.
+- Español de México en segunda persona. Errores dicen qué pasó y qué hacer.
+
+---
+
 # TasKit · Sistema de diseño "Washi"
 
 Minimalismo japonés contemporáneo: papel washi, tinta sumi y un solo sello bermellón (shu). Calma, orden, mucho espacio y jerarquía tipográfica clara. Kit, el gatito, es la identidad.

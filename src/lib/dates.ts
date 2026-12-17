@@ -11,8 +11,8 @@ export function relative(s: string) {
   if (n === 0) return 'Hoy'
   if (n === 1) return 'Mañana'
   if (n === -1) return 'Ayer'
-  if (n > 1 && n < 7) return parse(s).toLocaleDateString('es', { weekday: 'long' })
-  return parse(s).toLocaleDateString('es', { day: 'numeric', month: 'short' }).replace('.', '')
+  if (n > 1 && n < 7) return parse(s).toLocaleDateString('es-MX', { weekday: 'long' })
+  return parse(s).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace('.', '')
 }
 
 /** "Faltan 3 días", "Vence hoy", "Venció hace 2 días" */
@@ -25,9 +25,9 @@ export function remaining(s: string) {
 }
 
 export const longDate = (s: string) =>
-  parse(s).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
+  parse(s).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
 
 export const monthTitle = (s: string) =>
-  parse(s).toLocaleDateString('es', { month: 'long', year: 'numeric' })
+  parse(s).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })
 
 export const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']

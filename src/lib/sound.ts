@@ -77,14 +77,23 @@ function rustle(at: number, dur: number, gain: number, from = 900, to = 3200) {
   src.connect(bp).connect(v).connect(out); src.start(t0)
 }
 
+/** Golpe grave y seco del sello: seno de 180 a 70 Hz en 140 ms */
+function thud(at: number, gain = 0.32) {
+  const { c } = audio(); const t0 = c.currentTime + at
+  const o = c.createOscillator(); const v = c.createGain()
+  o.type = 'sine'; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + 0.14)
+  v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(gain, t0 + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16)
+  o.connect(v).connect(c.destination); o.start(t0); o.stop(t0 + 0.2)
+}
+
 const play = (f: () => void) => { if (muted) return; try { f() } catch { /* audio bloqueado */ } }
 // Escala pentatónica mayor (suena "mágica" en cualquier orden)
 const PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3, 2637]
 
-/** Completar: destello de campanitas ascendentes */
+/** Completar: cae el sello (golpe seco) y suenan dos campanitas */
 export const playComplete = () => play(() => {
-  const start = Math.floor(Math.random() * 2)
-  ;[0, 2, 4].forEach((s, i) => bell(PENTA[start + s], i * 0.065, 0.045 - i * 0.006, 1.6))
+  thud(0.12)
+  bell(1318.5, 0.16, 0.04, 1.2); bell(1760, 0.24, 0.035, 1.4)
 })
 /** Guardar / crear: pluck de arpa doble */
 export const playConfirm = () => play(() => { pluck(784, 0, 0.08); pluck(1175, 0.07, 0.06) })
@@ -92,7 +101,8 @@ export const playConfirm = () => play(() => { pluck(784, 0, 0.08); pluck(1175, 0
 export const playUncheck = () => play(() => bell(659.3, 0, 0.03, 0.8))
 /** Área o día completos: cascada de destellos + acorde */
 export const playAllDone = () => play(() => {
-  PENTA.forEach((f, i) => bell(f, i * 0.055, 0.03, 1.8))
+  thud(0.12, 0.4)
+  PENTA.forEach((f, i) => bell(f, 0.2 + i * 0.055, 0.03, 1.8))
   ;[523.3, 659.3, 784].forEach((f) => pluck(f, 0.5, 0.05))
 })
 /** Borrar: arpa descendente, suave */

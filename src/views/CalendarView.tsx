@@ -23,7 +23,7 @@ export function CalendarView() {
   }
   const select = (d: string) => { setSelected(d); if (mode === 'day') setAnchor(d) }
   const title = mode === 'month' ? monthTitle(anchor)
-    : mode === 'week' ? `${parse(startOfWeek(anchor)).toLocaleDateString('es', { day: 'numeric', month: 'short' })} – ${parse(addDays(startOfWeek(anchor), 6)).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })}`
+    : mode === 'week' ? `${parse(startOfWeek(anchor)).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })} – ${parse(addDays(startOfWeek(anchor), 6)).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })}`
     : longDate(anchor)
 
   return (
@@ -31,11 +31,11 @@ export function CalendarView() {
       {/* Barra de herramientas */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center">
-          <button onClick={() => shift(-1)} className={btn.icon} aria-label="Anterior"><Icon name="left" /></button>
-          <button onClick={() => { setAnchor(todayIso()); setSelected(todayIso()) }} className={btn.outline + ' h-9 px-3'}>Hoy</button>
-          <button onClick={() => shift(1)} className={btn.icon} aria-label="Siguiente"><Icon name="right" /></button>
+          <button onClick={() => shift(-1)} className={btn.icon} aria-label={mode === 'month' ? 'Mes anterior' : mode === 'week' ? 'Semana anterior' : 'Día anterior'}><Icon name="left" /></button>
+          <button onClick={() => { setAnchor(todayIso()); setSelected(todayIso()) }} className={btn.outline}>Hoy</button>
+          <button onClick={() => shift(1)} className={btn.icon} aria-label={mode === 'month' ? 'Mes siguiente' : mode === 'week' ? 'Semana siguiente' : 'Día siguiente'}><Icon name="right" /></button>
         </div>
-        <h2 key={title} className="view-in min-w-0 font-display text-2xl font-medium first-letter:uppercase">{title}</h2>
+        <h2 key={title} className="view-in min-w-0 font-display text-2xl font-extrabold first-letter:uppercase">{title}</h2>
         <div className="ml-auto">
           <Segmented label="Vista" value={mode} onChange={(m) => { setMode(m); if (m === 'day') setAnchor(selected) }}
             options={[{ value: 'month', label: 'Mes' }, { value: 'week', label: 'Semana' }, { value: 'day', label: 'Día' }]} />
@@ -48,12 +48,12 @@ export function CalendarView() {
           const on = !hidden.has(k)
           return (
             <button key={k} aria-pressed={on} onClick={() => setHidden((h) => { const n = new Set(h); if (on) n.add(k); else n.delete(k); return n })}
-              className={`inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs transition-colors ${on ? 'border-line-strong text-ink' : 'border-line text-muted line-through opacity-60'}`}>
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${on ? 'bg-panel text-ink shadow-1' : 'border-[1.5px] border-dashed border-line-strong text-muted'}`}>
               <KindDot kind={k} />{KINDS[k].plural}
             </button>
           )
         })}
-        <button onClick={() => openEditor({ defaults: { due_date: selected } })} className={`${btn.ghost} ml-auto h-8`}>
+        <button onClick={() => openEditor({ defaults: { due_date: selected } })} className={`${btn.ghost} ml-auto`}>
           <Icon name="plus" className="h-4 w-4" />Agregar el {parse(selected).getDate()}
         </button>
       </div>

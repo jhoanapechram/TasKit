@@ -2,10 +2,10 @@
 // píldora día/noche arriba a la derecha (barra superior) y "open calendar".
 import { useEffect, useState } from 'react'
 import { useStore } from '../lib/storeContext'
-import { addDays, daysUntil, iso, longDate, relative, todayIso } from '../lib/dates'
+import { addDays, iso, parse, relative, todayIso } from '../lib/dates'
 import { href } from '../lib/router'
 import { Kit } from '../components/Kit'
-import { ItemRow } from '../components/ItemRow'
+import { ItemRow, Sello } from '../components/ItemRow'
 import { MonthGrid, DayAgenda } from '../components/CalendarParts'
 import { Icon } from '../components/Icon'
 import { Card, Empty } from '../components/ui'
@@ -13,7 +13,7 @@ import { btn } from '../lib/styles'
 
 function greeting() {
   const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 19 ? 'Good afternoon' : 'Good evening'
+  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'
 }
 
 function usePersisted(key: string, initial: boolean) {
@@ -23,9 +23,9 @@ function usePersisted(key: string, initial: boolean) {
 }
 
 function kitLine(mood: string, pending: number, today: number, total: number) {
-  if (!total) return 'Soy Kit. Empecemos con una actividad.'
+  if (!total) return 'Soy Kit. Agrega tu primera actividad y te acompaño.'
   if (mood === 'celebrate') return 'Bien hecho. Una menos.'
-  if (mood === 'sad') return 'Hace rato que no avanzamos. ¿Una pequeña?'
+  if (mood === 'sad') return 'Hace rato que no avanzas. Empieza por una pequeña.'
   if (!pending) return 'Todo al día. Descansa un poco.'
   if (today) return today === 1 ? 'Hoy queda 1 cosa.' : `Hoy quedan ${today} cosas.`
   return `${pending} pendientes, ninguna para hoy.`
@@ -60,55 +60,55 @@ export function Home() {
       {/* Encabezado del boceto */}
       <section className="grid items-end gap-6 md:grid-cols-[1fr_auto]">
         <div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 md:gap-5">
             {editing ? (
               <form onSubmit={(e) => { e.preventDefault(); saveName((e.currentTarget.elements.namedItem('nm') as HTMLInputElement).value.trim()) }}>
                 <label htmlFor="nm" className="sr-only">Tu nombre</label>
                 <input id="nm" name="nm" autoFocus defaultValue={name} placeholder="Tu nombre" onBlur={(e) => saveName(e.target.value.trim())}
-                  className="h-14 w-44 rounded-full border border-ink bg-panel px-5 outline-none" />
+                  className="field h-14 w-48 !rounded-full" />
               </form>
             ) : (
               <button onClick={() => setEditing(true)} aria-label={first ? `${first}, cambiar nombre` : 'Escribe tu nombre'} title="Cambiar nombre"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-ink font-display text-xl transition-colors hover:bg-surface">
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[var(--indigo)] font-display text-xl font-extrabold text-title transition-colors hover:bg-surface dark:border-lila">
                 {first ? first[0].toUpperCase() : <Icon name="plus" className="h-4 w-4" />}
               </button>
             )}
-            <p className="eyebrow first-letter:uppercase">{longDate(today)}</p>
+            <h2 className="font-display text-[2.5rem] font-extrabold leading-[.95] md:text-[3.5rem]">
+              {greeting()}{first ? `, ${first}` : ''}.
+            </h2>
           </div>
-          <h2 className="mt-5 font-display text-[2.6rem] font-medium leading-[1.1] tracking-[-.01em] md:text-[3.6rem]">
-            {greeting()}{first ? <>, <span className="text-accent-ink">{first}</span></> : ''}.
-          </h2>
-          <p className="mt-3 max-w-md text-muted">
-            {loading ? 'Cargando…' : overdue.length
-              ? <>Tienes <b className="font-medium text-ink">{todayPending} para hoy</b> y <b className="font-medium text-accent-ink">{overdue.length} vencida{overdue.length > 1 ? 's' : ''}</b>.</>
-              : <>Tienes <b className="font-medium text-ink">{todayPending} para hoy</b> y {week.length} en los próximos 7 días.</>}
+          <p className="mt-4 max-w-md text-muted">
+            {loading ? 'Cargando tus actividades…' : overdue.length
+              ? <>Tienes <b className="font-semibold text-ink">{todayPending} para hoy</b> y <b className="font-semibold text-accent-ink">{overdue.length} vencida{overdue.length > 1 ? 's' : ''}</b>.</>
+              : <>Tienes <b className="font-semibold text-ink">{todayPending} para hoy</b> y {week.length} en los próximos 7 días.</>}
           </p>
         </div>
 
         {/* Kit */}
         <figure className="flex items-end gap-3 md:flex-col md:items-center md:gap-1">
           <Kit mood={mood} size={112} />
-          <figcaption key={mood} aria-live="polite" className="view-in mb-6 max-w-[14rem] rounded-2xl border border-line bg-panel px-4 py-2.5 text-sm md:order-first md:mb-0">
+          <figcaption key={mood} aria-live="polite" className="view-in mb-6 max-w-[15rem] rounded-[20px] bg-panel px-4 py-3 text-[15px] shadow-1 md:order-first md:mb-0">
             {kitLine(mood, pending.length, todayPending, items.length)}
           </figcaption>
         </figure>
       </section>
 
-      {/* open chart ◁▷ open calendar */}
-      <div className="mt-8 flex items-center justify-between border-t border-line pt-4">
-        <Disclosure open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label="open chart" controls="chart" />
-        <Disclosure open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" controls="mini-cal" side="right" />
+      {/* Ver resumen ◁▷ Ver calendario (boceto: open chart / open calendar) */}
+      <div className="perf mt-10" aria-hidden />
+      <div className="mt-3 flex items-center justify-between">
+        <Disclosure open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label={chartOpen ? 'Ocultar resumen' : 'Ver resumen'} controls="chart" />
+        <Disclosure open={calOpen} onClick={() => setCalOpen(!calOpen)} label={calOpen ? 'Ocultar calendario' : 'Ver calendario'} controls="mini-cal" side="right" />
       </div>
 
       <div id="chart" className={`expand ${chartOpen ? 'is-open' : ''}`} inert={!chartOpen}>
         <div>
-          <div className="grid grid-cols-3 gap-3 pt-4 md:gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)]">
+          <div className="grid grid-cols-3 gap-3 pb-4 pt-4 md:gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)]">
             <Stat label="Pendientes" value={pending.length} hint={`${todayPending} para hoy`} />
-            <Stat label="Hechas esta semana" value={doneWeek} hint="últimos 7 días" />
-            <Stat label="Próxima entrega" value={nextDeadline ? relative(nextDeadline.due_date!) : '—'} hint={nextDeadline?.title ?? 'Sin entregas'} small />
+            <Stat label="Hechas en 7 días" value={doneWeek} hint="Sigue así" />
+            <Stat label="Próxima entrega" value={nextDeadline ? relative(nextDeadline.due_date!) : 'Ninguna'} hint={nextDeadline?.title ?? 'No tienes entregas'} small />
             <Card className="col-span-3 p-5 lg:col-span-1">
-              <p className="eyebrow mb-3">Avance por área</p>
-              {areas.length === 0 ? <p className="text-sm text-muted">Aún no hay áreas.</p> : (
+              <h3 className="mb-4 text-[17px] font-semibold">Avance por área</h3>
+              {areas.length === 0 ? <p className="text-[15px] text-muted">Aún no tienes áreas. Crea una en Áreas.</p> : (
                 <ul className="space-y-2.5">
                   {areas.map((a) => {
                     const all = items.filter((i) => i.area_id === a.id)
@@ -116,13 +116,13 @@ export function Home() {
                     const pct = all.length ? Math.round((d / all.length) * 100) : 0
                     return (
                       <li key={a.id}>
-                        <a href={href({ name: 'area', id: a.id })} className="group grid grid-cols-[7rem_1fr_2.5rem] items-center gap-3 text-sm"
+                        <a href={href({ name: 'area', id: a.id })} className="group grid min-h-8 grid-cols-[7rem_1fr_2.75rem] items-center gap-3 text-[15px]"
                           title={`${a.name}: ${d} de ${all.length} hechas (${pct}%)`}>
                           <span className="truncate text-muted group-hover:text-ink">{a.name}</span>
-                          <span className="h-1.5 overflow-hidden rounded-full bg-surface">
+                          <span className="h-1.5 overflow-hidden rounded-full bg-[rgba(28,28,26,.12)] dark:bg-white/15">
                             <span className="block h-full origin-left rounded-full transition-transform duration-700 ease-out-soft" style={{ background: a.color, transform: `scaleX(${pct / 100})` }} />
                           </span>
-                          <span className="text-right text-xs tabular-nums text-muted">{pct}%</span>
+                          <span className="text-right text-[13px] tabular-nums text-muted">{pct}%</span>
                         </a>
                       </li>
                     )
@@ -139,50 +139,64 @@ export function Home() {
           <Card className="mt-4 grid gap-6 p-5 md:grid-cols-[minmax(0,22rem)_1fr] md:p-6">
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <p className="font-display text-lg font-medium first-letter:uppercase">{new Date(month + 'T00:00').toLocaleDateString('es', { month: 'long', year: 'numeric' })}</p>
+                <p className="font-display text-lg font-bold text-title first-letter:uppercase">{new Date(month + 'T00:00').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</p>
                 <div className="flex">
                   <button onClick={() => shiftMonth(-1)} className={btn.icon} aria-label="Mes anterior"><Icon name="left" /></button>
                   <button onClick={() => shiftMonth(1)} className={btn.icon} aria-label="Mes siguiente"><Icon name="right" /></button>
                 </div>
               </div>
               <MonthGrid compact month={month} selected={selected} onSelect={setSelected} items={items} />
-              <a href={href({ name: 'calendar' })} className="mt-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">Abrir calendario completo <Icon name="right" className="h-4 w-4" /></a>
+              <a href={href({ name: 'calendar' })} className={`${btn.ghost} mt-3 -ml-3`}>Abrir el calendario completo</a>
             </div>
-            <div className="md:border-l md:border-line md:pl-6"><DayAgenda date={selected} items={items} /></div>
+            <div className="md:border-l-2 md:border-dashed md:border-line md:pl-6"><DayAgenda date={selected} items={items} /></div>
           </Card>
         </div>
       </div>
 
-      {/* Hoy y próximos días */}
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Card className="p-2 sm:p-3">
-          <div className="flex items-center justify-between px-3 pb-1 pt-2">
-            <h3 className="font-display text-lg font-medium">Hoy</h3>
-            <button onClick={() => openEditor({ defaults: { due_date: today } })} className={btn.ghost}><Icon name="plus" className="h-4 w-4" />Agregar</button>
-          </div>
-          {loading ? <Skeleton /> : overdue.length + todays.length === 0 ? (
-            <Empty kit={<Kit mood="calm" size={64} />} title="Nada para hoy" body="Un día despejado. Puedes adelantar algo de la semana."
-              action={<button onClick={() => openEditor({ defaults: { due_date: today } })} className={btn.outline}>Agregar para hoy</button>} />
-          ) : (
-            <ul className="stagger">
-              {overdue.map((i) => <ItemRow key={i.id} item={i} />)}
-              {todays.sort((a, b) => Number(a.done) - Number(b.done) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99')).map((i) => <ItemRow key={i.id} item={i} showDate={false} />)}
-            </ul>
-          )}
-        </Card>
+      {/* Hoy: la ficha del día es el objeto protagonista */}
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="lift min-w-0">
+          <section aria-labelledby="hoy-title" className="ficha grid min-h-[260px] grid-cols-[minmax(0,1fr)] sm:grid-cols-[104px_minmax(0,1fr)]">
+            <div className="flex items-center gap-4 px-5 py-4 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:py-6 sm:text-center">
+              <span className="font-display text-[44px] font-extrabold leading-none tabular-nums text-title sm:text-[52px]">{Number(today.slice(8))}</span>
+              <span className="text-[13px] font-semibold capitalize text-muted">{parse(today).toLocaleDateString('es-MX', { weekday: 'long' })}<span className="sm:block"> {parse(today).toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')}</span></span>
+              {todays.length > 0 && <span className="ml-auto text-[13px] tabular-nums text-muted sm:ml-0 sm:mt-3">{todays.filter((i) => i.done).length} de {todays.length}</span>}
+            </div>
+            <div className="relative min-w-0 p-2 sm:p-4">
+              <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
+                <h3 id="hoy-title" className="font-display text-2xl font-extrabold">Hoy</h3>
+                <button onClick={() => openEditor({ defaults: { due_date: today } })} className={btn.ghost}><Icon name="plus" className="h-4 w-4" />Agregar para hoy</button>
+              </div>
+              {loading ? <Skeleton /> : overdue.length + todays.length === 0 ? (
+                <Empty kit={<Kit mood="calm" size={64} />} title="Hoy no tienes nada" body="Aprovecha para adelantar algo de la semana."
+                  action={<button onClick={() => openEditor({ defaults: { due_date: today } })} className={btn.outline}>Agregar una actividad para hoy</button>} />
+              ) : (
+                <ul>
+                  {overdue.map((i) => <ItemRow key={i.id} item={i} />)}
+                  {todays.sort((a, b) => Number(a.done) - Number(b.done) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99')).map((i) => <ItemRow key={i.id} item={i} showDate={false} />)}
+                </ul>
+              )}
+              {!loading && todays.length > 0 && overdue.length === 0 && todays.every((i) => i.done) && (
+                <div className="pointer-events-none absolute right-6 top-4 sm:right-10" aria-live="polite">
+                  <Sello big fresh>¡Día cumplido!</Sello>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
 
         <Card className="p-2 sm:p-3">
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
-            <h3 className="font-display text-lg font-medium">Próximos 7 días</h3>
-            <a href={href({ name: 'calendar' })} className={btn.ghost}>Agenda <Icon name="right" className="h-4 w-4" /></a>
+            <h3 className="text-[20px] font-semibold">Próximos 7 días</h3>
+            <a href={href({ name: 'calendar' })} className={btn.ghost}>Ver agenda</a>
           </div>
           {loading ? <Skeleton /> : week.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted">Semana tranquila por delante.</p>
+            <p className="px-3 py-8 text-center text-[15px] text-muted">No tienes nada en los próximos 7 días.</p>
           ) : (
-            <ol className="stagger space-y-1 px-1">
+            <ol className="space-y-1 px-1">
               {groupByDate(week).map(([d, list]) => (
                 <li key={d}>
-                  <p className="eyebrow px-3 pt-3 text-[10px]">{relative(d)} · {daysUntil(d)} d</p>
+                  <p className="eyebrow px-3 pt-3 first-letter:uppercase">{relative(d)}</p>
                   <ul>{list.map((i) => <ItemRow key={i.id} item={i} showDate={false} compact />)}</ul>
                 </li>
               ))}
@@ -199,8 +213,8 @@ function Disclosure({ open, onClick, label, controls, side = 'left' }: { open: b
   const tri = <svg viewBox="0 0 10 10" aria-hidden className={`h-2.5 w-2.5 transition-transform duration-300 ease-out-soft ${rot}`}><path d="M2 1 L9 5 L2 9 Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
   return (
     <button onClick={onClick} aria-expanded={open} aria-controls={controls}
-      className="inline-flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-sm text-muted transition-colors hover:text-ink">
-      {side === 'left' && tri}<span className="tracking-wide">{label}</span>{side === 'right' && tri}
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-3 text-[15px] font-semibold text-muted transition-colors hover:bg-surface hover:text-ink">
+      {side === 'left' && tri}<span>{label}</span>{side === 'right' && tri}
     </button>
   )
 }
@@ -208,10 +222,10 @@ function Disclosure({ open, onClick, label, controls, side = 'left' }: { open: b
 function Stat({ label, value, hint, small }: { label: string; value: number | string; hint: string; small?: boolean }) {
   return (
     <Card className="flex min-w-0 flex-col justify-between p-4 md:p-5">
-      <p className="eyebrow text-[10px] md:text-[11px]">{label}</p>
+      <p className="text-[15px] font-semibold">{label}</p>
       <div className="mt-3 md:mt-6">
-        <p className={`truncate font-display font-medium tabular-nums leading-none first-letter:uppercase ${small ? 'text-xl md:text-2xl' : 'text-3xl md:text-4xl'}`}>{value}</p>
-        <p className="mt-2 truncate text-xs text-muted">{hint}</p>
+        <p className={`truncate font-display font-extrabold tabular-nums leading-none text-title first-letter:uppercase ${small ? 'text-xl md:text-2xl' : 'text-4xl md:text-5xl'}`}>{value}</p>
+        <p className="mt-2 truncate text-[13px] text-muted">{hint}</p>
       </div>
     </Card>
   )

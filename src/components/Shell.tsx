@@ -37,13 +37,13 @@ export function Shell({ route, theme, setTheme, title, children }: {
       <Sidebar route={route} />
       <div className="min-w-0 flex-1 pb-24 md:pb-10">
         {/* Barra superior */}
-        <header className="sticky top-0 z-30 border-b border-line/0 bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70">
+        <header className="sticky top-0 z-30 border-b border-line/0 bg-paper/95">
           <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-3 px-4 sm:px-6 lg:px-10">
             <a href="#/" className="flex items-center gap-2 md:hidden" aria-label="TasKit, inicio"><Hanko className="h-8 w-8" /></a>
-            <h1 className={`font-display text-lg font-medium md:text-xl ${route.name === 'home' ? 'sr-only' : ''}`}>{title}</h1>
+            <h1 className={`font-display text-xl font-extrabold md:text-2xl ${route.name === 'home' ? 'sr-only' : ''}`}>{title}</h1>
             <div className="ml-auto flex items-center gap-1.5">
               <button onClick={() => openEditor({})} className={`${btn.primary} max-sm:hidden`}>
-                <Icon name="plus" className="h-4 w-4" />Nueva<kbd className="ml-1 hidden rounded border border-paper/30 px-1 text-[10px] font-normal opacity-60 lg:inline">N</kbd>
+                <Icon name="plus" className="h-4 w-4" />Agregar actividad<kbd className="ml-1 hidden rounded-md border border-current/30 px-1.5 text-[13px] font-semibold opacity-70 lg:inline">N</kbd>
               </button>
               <SoundToggle />
               <ThemeToggle theme={theme} onChange={setTheme} />
@@ -65,7 +65,7 @@ function Sidebar({ route }: { route: Route }) {
     <aside className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-panel/60 md:flex md:w-[76px] lg:w-[248px]" aria-label="Navegación">
       <a href="#/" className="flex h-16 items-center gap-2.5 px-5 lg:px-6" aria-label="TasKit, inicio">
         <Hanko className="h-8 w-8 shrink-0" />
-        <span className="hidden font-display text-xl font-semibold tracking-tight lg:inline">TasKit</span>
+        <span className="hidden font-display text-xl font-extrabold text-title lg:inline">TasKit</span>
       </a>
 
       <nav className="mt-4 space-y-0.5 px-3">
@@ -73,9 +73,8 @@ function Sidebar({ route }: { route: Route }) {
           const on = isActive(route, n.route)
           return (
             <a key={n.label} href={href(n.route)} aria-current={on ? 'page' : undefined} title={n.label}
-              className={`relative flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors duration-150 max-lg:justify-center ${
-                on ? 'bg-surface font-medium text-ink' : 'text-muted hover:bg-surface/70 hover:text-ink'}`}>
-              {on && <span aria-hidden className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r bg-accent" />}
+              className={`relative flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors duration-150 max-lg:justify-center ${
+                on ? 'bg-[#16336f] font-semibold text-[#fffdf6] dark:bg-[#efedde] dark:text-[#16336f]' : 'text-muted hover:bg-surface hover:text-ink'}`}>
               <Icon name={n.icon} />
               <span className="hidden lg:inline">{n.label}</span>
             </a>
@@ -85,7 +84,7 @@ function Sidebar({ route }: { route: Route }) {
 
       {/* Áreas (boceto: lista a la izquierda) */}
       <div className="mt-8 min-h-0 flex-1 overflow-y-auto px-3">
-        <p className="eyebrow mb-2 hidden px-3 lg:block">Áreas</p>
+        <p className="eyebrow mb-2 hidden px-4 lg:block">Tus áreas</p>
         <ul className="space-y-0.5">
           {areas.map((a) => {
             const on = route.name === 'area' && route.id === a.id
@@ -93,8 +92,8 @@ function Sidebar({ route }: { route: Route }) {
             return (
               <li key={a.id}>
                 <a href={href({ name: 'area', id: a.id })} title={a.name} aria-current={on ? 'page' : undefined}
-                  className={`flex h-9 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors max-lg:justify-center ${on ? 'bg-surface text-ink' : 'text-muted hover:bg-surface/70 hover:text-ink'}`}>
-                  <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: a.color }} />
+                  className={`flex h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors max-lg:justify-center ${on ? 'bg-surface font-semibold text-ink' : 'text-muted hover:bg-surface hover:text-ink'}`}>
+                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: a.color }} />
                   <span className="hidden flex-1 truncate lg:inline">{a.name}</span>
                   {n > 0 && <span className="hidden text-xs tabular-nums text-muted lg:inline">{n}</span>}
                 </a>
@@ -104,15 +103,15 @@ function Sidebar({ route }: { route: Route }) {
         </ul>
         <form className="mt-1 hidden lg:block" onSubmit={async (e) => { e.preventDefault(); const v = name.trim(); if (!v) return; const a = await addArea(v); setName(''); if (a) location.hash = href({ name: 'area', id: a.id }) }}>
           <label htmlFor="side-area" className="sr-only">Nueva área</label>
-          <div className="flex h-9 items-center gap-3 rounded-[10px] px-3 text-sm text-muted focus-within:bg-surface">
+          <div className="flex h-11 items-center gap-3 rounded-full px-4 text-[15px] text-muted focus-within:bg-surface">
             <Icon name="plus" className="h-3.5 w-3.5" />
-            <input id="side-area" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nueva área"
+            <input id="side-area" value={name} onChange={(e) => setName(e.target.value)} placeholder="Agregar área"
               className="w-full bg-transparent text-ink outline-none placeholder:text-muted" />
           </div>
         </form>
       </div>
 
-      <p className="hidden px-6 py-5 text-[11px] leading-relaxed text-muted lg:block">
+      <p className="hidden px-6 py-5 text-[13px] leading-snug text-muted lg:block">
         {STORAGE === 'local' ? 'Tus datos se guardan en este navegador.' : 'Sincronizado con tu cuenta.'}
       </p>
     </aside>
@@ -123,17 +122,17 @@ function TabBar({ route }: { route: Route }) {
   const { openEditor } = useStore()
   const tabs = [NAV[0], NAV[1], null, NAV[2], NAV[3]]
   return (
-    <nav aria-label="Navegación" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+    <nav aria-label="Navegación" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="grid h-16 grid-cols-5">
         {tabs.map((n, i) => n ? (
           <a key={n.label} href={href(n.route)} aria-current={isActive(route, n.route) ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] ${isActive(route, n.route) ? 'text-ink' : 'text-muted'}`}>
+            className={`flex flex-col items-center justify-center gap-0.5 text-[13px] ${isActive(route, n.route) ? 'font-semibold text-title' : 'text-muted'}`}>
             <Icon name={n.icon} className="h-5 w-5" />{n.label}
           </a>
         ) : (
           <div key={i} className="flex items-center justify-center">
-            <button onClick={() => openEditor({})} aria-label="Nueva actividad"
-              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white shadow-1 transition-transform active:scale-95">
+            <button onClick={() => openEditor({})} aria-label="Agregar actividad"
+              className="btn btn--primary h-12 w-12 p-0">
               <Icon name="plus" className="h-5 w-5" strokeWidth={2} />
             </button>
           </div>

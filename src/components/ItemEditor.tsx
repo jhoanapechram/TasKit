@@ -28,10 +28,14 @@ function EditorForm({ onClose }: { onClose: () => void }) {
   const [priority, setPriority] = useState<Priority>(item?.priority ?? d.priority ?? 1)
   const [notes, setNotes] = useState(item?.notes ?? '')
   const [saving, setSaving] = useState(false)
+  const [titleError, setTitleError] = useState<string | null>(null)
+  const checkTitle = (v: string) => (!v.trim() ? 'Escribe qué hay que hacer.' : v.trim().length < 2 ? 'Usa al menos 2 letras.' : null)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!title.trim()) return
+    const err = checkTitle(title)
+    setTitleError(err)
+    if (err) { document.getElementById('ed-title')?.focus(); return }
     setSaving(true)
     const input: ItemInput = {
       title: title.trim(), kind, area_id: areaId || null, due_date: date || null, due_time: time || null,
@@ -44,22 +48,27 @@ function EditorForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={submit}>
-      <header className="flex items-center justify-between border-b border-line px-5 py-3.5 sm:px-6">
-        <span className="eyebrow">{item ? 'Detalle' : 'Nueva actividad'}</span>
+      <header className="flex items-center justify-between px-5 pt-4 sm:px-7 sm:pt-5">
+        <span className="eyebrow">{item ? 'Ficha de la actividad' : 'Nueva actividad'}</span>
         <div className="flex items-center gap-1">
           {item && (
             <button type="button" onClick={() => { toggleItem(item); onClose() }} className={btn.ghost}>
-              <Icon name="check" className="h-4 w-4" />{item.done ? 'Marcar pendiente' : 'Completar'}
+              <Icon name="check" className="h-4 w-4" />{item.done ? 'Marcar como pendiente' : 'Marcar como hecha'}
             </button>
           )}
           <button type="button" onClick={onClose} className={btn.icon} aria-label="Cerrar"><Icon name="x" /></button>
         </div>
       </header>
 
-      <div className="space-y-5 px-5 py-5 sm:px-6">
-        <label htmlFor="ed-title" className="sr-only">Título</label>
-        <input id="ed-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="¿Qué hay que hacer?"
-          className="w-full bg-transparent font-display text-2xl font-medium outline-none placeholder:text-muted/60" required maxLength={200} />
+      <div className="space-y-5 px-5 pb-6 pt-3 sm:px-7">
+        <div>
+          <label htmlFor="ed-title" className="mb-2 block font-semibold">¿Qué hay que hacer?</label>
+          <input id="ed-title" autoFocus value={title} maxLength={200} placeholder="Por ejemplo: Leer capítulo 3 de Historia"
+            onChange={(e) => { setTitle(e.target.value); if (titleError) setTitleError(checkTitle(e.target.value)) }}
+            onBlur={(e) => title && setTitleError(checkTitle(e.target.value))}
+            aria-invalid={!!titleError} aria-describedby={titleError ? 'ed-title-error' : undefined} className="field font-semibold" />
+          {titleError && <p id="ed-title-error" role="alert" className="mt-2 text-[15px] font-medium text-accent-ink">{titleError}</p>}
+        </div>
 
         <div className="overflow-x-auto">
           <Segmented label="Tipo" value={kind} onChange={setKind}
@@ -86,20 +95,21 @@ function EditorForm({ onClose }: { onClose: () => void }) {
         </div>
 
         <Field label="Notas" id="ed-notes">
-          <textarea id="ed-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Detalles, enlaces, capítulos…"
-            className={`${field} h-auto resize-none py-2.5 leading-relaxed`} />
+          <textarea id="ed-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Detalles, enlaces o páginas"
+            className={`${field} resize-none leading-relaxed`} />
         </Field>
       </div>
 
-      <footer className="flex items-center gap-2 border-t border-line px-5 py-3.5 sm:px-6">
+      <div className="perf mx-5 sm:mx-7" aria-hidden />
+      <footer className="flex flex-wrap items-center gap-2 px-5 py-4 sm:px-7">
         {item && (
           <button type="button" onClick={() => { removeItem(item); onClose() }} className={`${btn.ghost} hover:text-accent-ink`}>
-            <Icon name="trash" className="h-4 w-4" />Borrar
+            <Icon name="trash" className="h-4 w-4" />Borrar actividad
           </button>
         )}
-        <span className="ml-auto hidden items-center gap-2 text-xs text-muted sm:flex"><KindDot kind={kind} />{KINDS[kind].label}</span>
-        <button type="button" onClick={onClose} className={`${btn.ghost} sm:ml-3`}>Cancelar</button>
-        <button disabled={saving || !title.trim()} className={btn.primary}>{item ? 'Guardar' : 'Crear'}</button>
+        <span className="ml-auto hidden items-center gap-2 text-[13px] text-muted md:flex"><KindDot kind={kind} />{KINDS[kind].label}</span>
+        <button type="button" onClick={onClose} className={`${btn.ghost} max-md:ml-auto md:ml-2`}>Cancelar</button>
+        <button disabled={saving} className={btn.primary}>{saving ? 'Guardando…' : item ? 'Guardar cambios' : 'Agregar actividad'}</button>
       </footer>
     </form>
   )
@@ -107,8 +117,8 @@ function EditorForm({ onClose }: { onClose: () => void }) {
 
 function Field({ label, id, children, className = '' }: { label: string; id: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`space-y-1.5 ${className}`}>
-      <label htmlFor={id} className="block text-xs font-medium text-muted">{label}</label>
+    <div className={`space-y-2 ${className}`}>
+      <label htmlFor={id} className="block text-[15px] font-semibold">{label}</label>
       {children}
     </div>
   )

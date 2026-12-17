@@ -59,7 +59,7 @@ export function AreasView() {
                     <form className="w-56 pb-2" onSubmit={async (e) => { e.preventDefault(); const v = name.trim(); if (!v) return; await addArea(v); setName(''); setAdding(false) }}>
                       <label htmlFor="new-book" className="eyebrow">Nuevo libro</label>
                       <input id="new-book" autoFocus value={name} onChange={(e) => setName(e.target.value)} onBlur={() => !name && setAdding(false)}
-                        placeholder="Ej. Cálculo II" className={`${field} mt-2`} />
+                        placeholder="Por ejemplo: Cálculo II" className={`${field} mt-2`} />
                     </form>
                   ) : (
                     <button onClick={() => setAdding(true)} aria-label="Nueva área"
@@ -84,14 +84,14 @@ export function AreasView() {
       </div>
 
       {/* Lista accesible y resumen debajo del librero */}
-      <ul className="mt-12 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-12 grid gap-x-8 gap-y-2 text-[15px] sm:grid-cols-2 lg:grid-cols-3">
         {books.map((b) => {
           const next = items.filter((x) => x.area_id === b.area.id && !x.done && x.due_date && x.due_date >= today).sort((x, y) => x.due_date!.localeCompare(y.due_date!))[0]
           return (
-            <li key={b.area.id} className="flex items-center gap-3 border-b border-line py-2.5">
+            <li key={b.area.id} className="flex min-h-11 items-center gap-3 border-b-2 border-dashed border-line py-2.5">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: b.area.color }} />
-              <span className="min-w-0 flex-1 truncate">{b.area.name}</span>
-              <span className="truncate text-xs text-muted">{next ? `${next.title} · ${relative(next.due_date!)}` : `${b.pct}%`}</span>
+              <span className="max-w-[55%] shrink-0 truncate">{b.area.name}</span>
+              <span className="min-w-0 flex-1 truncate text-right text-[13px] text-muted">{next ? `Sigue: ${next.title}, ${relative(next.due_date!)}` : `${b.pct} % hecho`}</span>
             </li>
           )
         })}
@@ -145,7 +145,7 @@ function OpeningBook({ area, from }: { area: Area; from: DOMRect }) {
           {/* Páginas interiores */}
           <div className="absolute inset-0 rounded-[3px_8px_8px_3px] bg-[#fbf6ea] shadow-2" style={{ boxShadow: 'inset 6px 0 12px -6px rgb(0 0 0/.25), var(--shadow-2)' }}>
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-[#2a2826]">
-              <span className="eyebrow text-[#6b665d]">Capítulo</span>
+              <span className="eyebrow text-[#55554f]">Capítulo</span>
               <span className="font-display text-xl">{area.name}</span>
               <span className="space-y-2 pt-3">{[0, 1, 2, 3].map((i) => <span key={i} className="block h-px w-32 bg-[#d9cfbd]" />)}</span>
             </div>
@@ -176,42 +176,41 @@ export function AreaDetail({ id }: { id: string }) {
 
   return (
     <div className="book-open-in pt-2 md:pt-4">
-      <a href="#/areas" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><Icon name="left" className="h-4 w-4" />Volver al librero</a>
+      <a href="#/areas" className={`${btn.ghost} -ml-3`}><Icon name="left" className="h-4 w-4" />Volver al librero</a>
 
-      <div className="open-book mt-4 grid overflow-hidden rounded-[6px_14px_14px_6px] border border-line lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      <div className="open-book mt-4 grid overflow-hidden rounded-[10px_28px_28px_10px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
         style={{ ['--book' as string]: area.color }}>
         {/* Página izquierda: portadilla */}
         <section className="page page-left relative flex flex-col p-6 md:p-10">
-          <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: area.color }} />
-          <p className="eyebrow">Libro</p>
+          <p className="eyebrow">Tu libro</p>
           <label htmlFor="area-name" className="sr-only">Nombre del área</label>
           <input id="area-name" defaultValue={area.name} key={area.id}
             onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== area.name) updateArea(area.id, { name: v }) }}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
-            className="mt-2 w-full bg-transparent font-display text-[2.2rem] font-medium leading-tight outline-none md:text-[2.8rem]" />
-          <div aria-hidden className="mt-4 flex items-center gap-2 text-[#b8893b]"><span className="h-px w-10 bg-current" /><span className="text-xs">✦</span><span className="h-px w-10 bg-current" /></div>
+            className="mt-2 w-full bg-transparent font-display text-[2.2rem] font-extrabold leading-[1] text-title outline-none md:text-[2.8rem]" />
+          <div aria-hidden className="perf mt-6 w-24" style={{ borderTopColor: area.color }} />
 
           <div className="mt-8 flex items-end gap-4">
-            <p className="font-display text-6xl font-medium tabular-nums leading-none">{pct}<span className="text-2xl text-muted">%</span></p>
-            <p className="pb-1 text-sm text-muted">{done.length} de {all.length}<br />capítulos hechos</p>
+            <p className="font-display text-6xl font-extrabold tabular-nums leading-none text-title">{pct}<span className="text-2xl text-muted">%</span></p>
+            <p className="pb-1 text-[15px] text-muted">{done.length} de {all.length}<br />actividades hechas</p>
           </div>
-          <div className="mt-4 h-1 overflow-hidden rounded-full bg-surface" role="progressbar" aria-label="Avance del área" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[rgba(28,28,26,.12)] dark:bg-white/15" role="progressbar" aria-label="Avance del área" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full origin-left rounded-full transition-transform duration-700 ease-out-soft" style={{ background: area.color, transform: `scaleX(${pct / 100})` }} />
           </div>
 
           <div className="mt-8">
-            <p className="eyebrow mb-2">Color de la tapa</p>
+            <p className="mb-2 text-[15px] font-semibold">Color de la tapa</p>
             <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Color del área">
               {AREA_COLORS.map((c) => (
                 <button key={c.value} role="radio" aria-checked={area.color === c.value} aria-label={c.name} title={c.name}
                   onClick={() => updateArea(area.id, { color: c.value })}
-                  className={`h-7 w-7 rounded-full transition-transform hover:scale-110 ${area.color === c.value ? 'ring-2 ring-ink ring-offset-2 ring-offset-panel' : ''}`}
+                  className={`grid h-11 w-11 place-items-center rounded-full ${area.color === c.value ? 'ring-2 ring-ink ring-offset-2 ring-offset-panel' : ''}`}
                   style={{ background: c.value }} />
               ))}
             </div>
           </div>
           <div className="mt-auto flex items-end justify-between pt-10">
-            <button onClick={() => removeArea(area)} className={`${btn.ghost} -ml-3 hover:text-accent-ink`}><Icon name="trash" className="h-4 w-4" />Quitar libro</button>
+            <button onClick={() => removeArea(area)} className={`${btn.ghost} -ml-3 hover:text-accent-ink`}><Icon name="trash" className="h-4 w-4" />Quitar este libro</button>
             <Kit mood={pending.length === 0 && all.length ? 'happy' : 'calm'} size={64} />
           </div>
         </section>
@@ -222,11 +221,11 @@ export function AreaDetail({ id }: { id: string }) {
             e.preventDefault(); const t = title.trim(); if (!t) return
             await saveItem({ title: t, kind: 'task', area_id: area.id, due_date: null, due_time: null, priority: 1, notes: null }); setTitle('')
           }}>
-            <label htmlFor="area-add" className="sr-only">Escribir en {area.name}</label>
+            <label htmlFor="area-add" className="mb-2 block font-semibold">Agrega una actividad a este libro</label>
             <div className="flex items-center gap-2">
-              <input id="area-add" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Escribe una nueva página…"
-                className="h-11 w-full border-b border-line bg-transparent px-1 font-display text-lg outline-none transition-colors placeholder:text-muted/70 focus:border-ink" />
-              <button type="button" onClick={() => openEditor({ defaults: { area_id: area.id, title } })} className={btn.icon} aria-label="Más opciones" title="Fecha, tipo y más"><Icon name="more" /></button>
+              <input id="area-add" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Por ejemplo: Resumen del tema 4"
+                className="field" />
+              <button type="button" onClick={() => openEditor({ defaults: { area_id: area.id, title } })} className={btn.icon} aria-label="Agregar con fecha, tipo y más opciones" title="Fecha, tipo y más"><Icon name="more" /></button>
             </div>
           </form>
           {pending.length === 0 ? (
@@ -238,7 +237,7 @@ export function AreaDetail({ id }: { id: string }) {
           {done.length > 0 && (
             <div className="mt-3 border-t border-line px-1 pt-2">
               <button onClick={() => setShowDone(!showDone)} aria-expanded={showDone} className={btn.ghost}>
-                <Icon name="down" className={`h-4 w-4 transition-transform ${showDone ? '' : '-rotate-90'}`} />Páginas leídas ({done.length})
+                <Icon name="down" className={`h-4 w-4 transition-transform ${showDone ? '' : '-rotate-90'}`} />Hechas ({done.length})
               </button>
               <div className={`expand ${showDone ? 'is-open' : ''}`} inert={!showDone}><div><ul>{done.map((i) => <ItemRow key={i.id} item={i} showArea={false} />)}</ul></div></div>
             </div>
