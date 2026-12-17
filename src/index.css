@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* El tema oscuro se activa con la clase .dark en <html> (fase 4) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html, body, #root { height: 100%; }
+body { @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased; }
