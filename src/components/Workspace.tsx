@@ -13,7 +13,8 @@ import { MuteToggle } from './MuteToggle'
 import { playAdd, playAllDone, playComplete, playUncheck } from '../lib/sound'
 import { celebrate } from '../lib/confetti'
 
-const AREA_COLORS = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6']
+// Paleta suave que funciona en día y noche
+const AREA_COLORS = ['#4e9a96', '#c4836a', '#6b8cae', '#c9a24d', '#a77ca0', '#7c9a82']
 const PRIORITY_LABEL = ['Baja', 'Media', 'Alta'] as const
 
 function greeting(d = new Date()) {
@@ -118,7 +119,7 @@ export function Workspace({ session }: { session: Session }) {
       const allDone = next.length > 1 && next.every((x) => x.done)
       if (allDone) {
         playAllDone()
-        setTimeout(() => celebrate([active?.color ?? '#6366f1', '#f59e0b', '#ec4899', '#10b981', '#0ea5e9']), 250)
+        setTimeout(() => celebrate([active?.color ?? AREA_COLORS[0], ...AREA_COLORS]), 250)
       } else playComplete()
       setSettling((s) => new Set(s).add(t.id))
       setTimeout(() => setSettling((s) => { const n = new Set(s); n.delete(t.id); return n }), 900)
@@ -138,125 +139,150 @@ export function Workspace({ session }: { session: Session }) {
   }
 
   const active = areas.find((a) => a.id === activeId)
-  const pending = tasks.filter((t) => !t.done)
   const done = tasks.filter((t) => t.done)
   const ordered = [...tasks.filter((t) => !t.done || settling.has(t.id)), ...tasks.filter((t) => t.done && !settling.has(t.id))]
   const progress = tasks.length ? done.length / tasks.length : 0
 
+  const field = 'h-11 rounded-xl border border-line bg-transparent px-3 text-[15px] outline-none transition-colors duration-200 placeholder:text-muted focus:border-ink'
+
   return (
-    <div className="min-h-full flex flex-col md:flex-row transition-colors duration-300">
-      {/* Áreas: lista minimalista a la izquierda, separada por una línea vertical */}
-      <aside className="md:w-56 shrink-0 px-6 pt-8 pb-4 md:py-16">
-        <nav className="flex md:flex-col gap-1 overflow-x-auto">
-          {areas.map((a) => (
-            <div key={a.id} className="group flex items-center shrink-0">
-              <button
-                onClick={() => { if (a.id !== activeId) { setTasks([]); setActiveId(a.id) } }}
-                className={`flex-1 flex items-center gap-2 py-1.5 text-left border-b-2 transition-colors ${
-                  a.id === activeId ? 'font-medium' : 'border-transparent text-neutral-500 hover:text-current'
-                }`}
-                style={a.id === activeId ? { borderColor: a.color } : undefined}
-              >
-                {a.name}
-              </button>
-              <button onClick={() => removeArea(a)}
-                className="opacity-0 group-hover:opacity-100 px-2 text-neutral-400 hover:text-red-500"
-                aria-label={`Borrar ${a.name}`}>×</button>
-            </div>
-          ))}
-          <form onSubmit={addArea} className="shrink-0 mt-2">
-            <input value={newArea} onChange={(e) => setNewArea(e.target.value)} placeholder="+ nueva área"
-              className="w-full bg-transparent py-1.5 text-sm text-neutral-500 placeholder:text-neutral-400 outline-none" />
+    <div className="mx-auto flex min-h-full max-w-6xl flex-col md:flex-row">
+      {/* Áreas: lista a la izquierda, separada por una línea vertical (boceto) */}
+      <aside className="shrink-0 px-6 pt-6 md:w-56 md:py-14 md:pl-8 md:pr-6" aria-label="Áreas">
+        <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1 md:mx-0 md:flex-col md:overflow-visible">
+          {areas.map((a) => {
+            const on = a.id === activeId
+            return (
+              <div key={a.id} className="group relative flex shrink-0 items-center">
+                <button
+                  onClick={() => { if (!on) { setTasks([]); setActiveId(a.id) } }}
+                  aria-current={on ? 'page' : undefined}
+                  className={`flex min-h-11 flex-1 items-center gap-3 rounded-xl px-3 text-left text-[15px] transition-colors duration-200 md:pr-9 ${
+                    on ? 'bg-surface font-semibold text-ink' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full transition-transform duration-200 ${on ? 'scale-125' : ''}`} style={{ background: a.color }} />
+                  <span className="truncate">{a.name}</span>
+                </button>
+                <button onClick={() => removeArea(a)} aria-label={`Borrar área ${a.name}`}
+                  className="absolute right-1 hidden h-8 w-8 items-center justify-center rounded-full text-muted opacity-0 transition-opacity hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 md:flex">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+              </div>
+            )
+          })}
+          <form onSubmit={addArea} className="shrink-0 md:mt-1">
+            <label htmlFor="new-area" className="sr-only">Nueva área</label>
+            <input id="new-area" value={newArea} onChange={(e) => setNewArea(e.target.value)} placeholder="+ Nueva área"
+              className="h-11 w-36 rounded-xl bg-transparent px-3 text-[15px] text-ink outline-none placeholder:text-muted focus:bg-surface md:w-full" />
           </form>
         </nav>
-        <button onClick={() => supabase.auth.signOut()} className="hidden md:block mt-10 text-xs text-neutral-400 hover:underline">
+        <button onClick={() => supabase.auth.signOut()}
+          className="mt-10 hidden min-h-11 px-3 text-xs text-muted transition-colors hover:text-ink md:block">
           Cerrar sesión
         </button>
       </aside>
 
-      <div className="hidden md:block w-px my-12 bg-neutral-300 dark:bg-neutral-700" />
+      <div aria-hidden className="hidden w-px shrink-0 bg-line md:my-14 md:block" />
 
-      <main className="flex-1 px-6 md:px-12 py-8 md:py-12">
-        <header className="flex items-start justify-between gap-6">
-          <div className="space-y-4">
+      <main className="min-w-0 flex-1 px-6 pb-16 pt-8 md:px-14 md:pt-14">
+        <header className="flex items-start justify-between gap-4">
+          <div className="min-w-0 space-y-5">
             {meta.avatar_url ? (
-              <img src={meta.avatar_url} alt="" className="h-16 w-16 rounded-full border-2 border-current object-cover" />
+              <img src={meta.avatar_url} alt={displayName} referrerPolicy="no-referrer"
+                className="h-14 w-14 rounded-full object-cover ring-1 ring-line" />
             ) : (
-              <div className="h-16 w-16 rounded-full border-2 border-current flex items-center justify-center text-2xl font-semibold">
+              <div aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-ink text-xl font-semibold">
                 {displayName.charAt(0).toUpperCase()}
               </div>
             )}
-            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">{greeting()}</h1>
-            <DisclosureButton open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label="open chart" />
+            <h1 className="text-[2.5rem] font-semibold leading-[1.1] tracking-tight md:text-5xl">{greeting()}</h1>
+            <DisclosureButton open={chartOpen} onClick={() => setChartOpen(!chartOpen)} label="open chart" controls="chart" />
           </div>
-          <div className="flex flex-col items-end gap-6">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col items-end gap-5">
+            <div className="flex items-center gap-1">
               <MuteToggle />
               <ThemeToggle theme={theme} onChange={setTheme} />
             </div>
-            <DisclosureButton open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" side="right" />
+            <div className="hidden md:block md:pt-[4.5rem]">
+              <DisclosureButton open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" side="right" controls="calendar" />
+            </div>
           </div>
         </header>
+        <div className="mt-1 md:hidden">
+          <DisclosureButton open={calOpen} onClick={() => setCalOpen(!calOpen)} label="open calendar" controls="calendar" />
+        </div>
 
-        {error && <p className="mt-6 text-sm text-red-600 cursor-pointer" onClick={() => setError(null)}>{error}</p>}
+        {error && (
+          <p role="alert" className="mt-6 flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 text-sm text-red-700 dark:text-red-400">
+            {error}
+            <button onClick={() => setError(null)} className="text-muted hover:text-ink" aria-label="Cerrar aviso">✕</button>
+          </p>
+        )}
 
-        <div className="mt-8 flex flex-col-reverse lg:flex-row gap-10">
-          <section className="flex-1 max-w-2xl">
-            {chartOpen && (
-              !active ? (
-                <p className="text-neutral-500">Crea tu primera área a la izquierda (una materia, un proyecto…) para empezar.</p>
-              ) : (
-                <div className="space-y-5">
-                  <div className="flex items-baseline gap-3">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: active.color }} />
-                    <h2 className="text-xl font-medium">{active.name}</h2>
-                    <span className="text-sm text-neutral-500">
-                      {pending.length} pendiente{pending.length === 1 ? '' : 's'} · {done.length} hecha{done.length === 1 ? '' : 's'}
+        <div className="mt-10 flex flex-col gap-12 lg:flex-row">
+          <section id="chart" className="min-w-0 max-w-2xl flex-1" hidden={!chartOpen}>
+            {!active ? (
+              <p className="leading-relaxed text-muted">Crea tu primera área a la izquierda (una materia, un proyecto…) para empezar.</p>
+            ) : (
+              <div className="row-in space-y-6">
+                <div className="space-y-3">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h2 className="truncate text-xl font-semibold">{active.name}</h2>
+                    <span className="shrink-0 text-sm tabular-nums text-muted">
+                      {done.length}/{tasks.length}
                     </span>
                   </div>
-
-                  {tasks.length > 0 && (
-                    <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden" role="progressbar"
-                      aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                      <div className="h-full rounded-full transition-[width] duration-700 ease-[cubic-bezier(.3,1.4,.5,1)]"
-                        style={{ width: `${progress * 100}%`, background: active.color }} />
-                    </div>
-                  )}
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Progreso del área"
+                    aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-full origin-left rounded-full transition-transform duration-700 ease-[cubic-bezier(.3,1.4,.5,1)]"
+                      style={{ transform: `scaleX(${progress})`, background: active.color }} />
+                  </div>
                   {tasks.length > 1 && done.length === tasks.length && (
-                    <p className="row-in text-sm text-neutral-500">¡Área al día! 🎉</p>
+                    <p className="row-in text-sm text-muted" role="status">Área al día. Buen trabajo.</p>
                   )}
+                </div>
 
-                  <form onSubmit={addTask} className="flex flex-wrap gap-2">
-                    <input value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea…"
-                      className="flex-1 min-w-48 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 outline-none focus:border-neutral-500" />
-                    <input type="date" value={due} onChange={(e) => setDue(e.target.value)}
-                      className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent px-2 py-2 text-sm" />
-                    <select value={priority} onChange={(e) => setPriority(Number(e.target.value) as Task['priority'])}
-                      className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent px-2 py-2 text-sm">
-                      {PRIORITY_LABEL.map((l, i) => <option key={l} value={i}>{l}</option>)}
-                    </select>
-                    <button className="rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-4 py-2 text-sm font-medium">
-                      Agregar
-                    </button>
-                  </form>
+                <form onSubmit={addTask} className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="new-task" className="sr-only">Nueva tarea</label>
+                  <input id="new-task" value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea…"
+                    className={`${field} w-full`} />
+                  <label htmlFor="due" className="sr-only">Fecha</label>
+                  <input id="due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`${field} text-sm text-muted`} />
+                  <label htmlFor="prio" className="sr-only">Prioridad</label>
+                  <select id="prio" value={priority} onChange={(e) => setPriority(Number(e.target.value) as Task['priority'])}
+                    className={`${field} text-sm text-muted`}>
+                    {PRIORITY_LABEL.map((l, i) => <option key={l} value={i}>{l}</option>)}
+                  </select>
+                  <button className="ml-auto h-11 rounded-xl bg-ink px-5 text-sm font-medium text-paper transition-opacity duration-200 hover:opacity-90">
+                    Agregar
+                  </button>
+                </form>
 
-                  <ul className="space-y-1">
+                {tasks.length === 0 ? (
+                  <p className="text-sm text-muted">Sin tareas todavía.</p>
+                ) : (
+                  <ul className="-mx-2">
                     {ordered.map((t) => (
                       <TaskRow key={t.id} task={t} color={active.color} isNew={newIds.has(t.id)}
                         onToggle={toggle} onRemove={removeTask} />
                     ))}
                   </ul>
-                </div>
-              )
+                )}
+              </div>
             )}
           </section>
 
           {calOpen && (
-            <aside className="lg:ml-auto">
+            <aside id="calendar" aria-label="Calendario" className="row-in lg:ml-auto">
               <Calendar areas={areas} refreshKey={refreshKey} />
             </aside>
           )}
         </div>
+
+        <button onClick={() => supabase.auth.signOut()} className="mt-16 min-h-11 text-xs text-muted hover:text-ink md:hidden">
+          Cerrar sesión
+        </button>
       </main>
     </div>
   )

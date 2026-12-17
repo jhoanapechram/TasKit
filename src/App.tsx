@@ -10,7 +10,7 @@ export default function App() {
     return (
       <div className="p-8 max-w-lg">
         <h1 className="text-xl font-semibold mb-2">Falta configurar Supabase</h1>
-        <p className="text-neutral-600">
+        <p className="text-muted">
           Copia <code>.env.example</code> como <code>.env.local</code> y pega la URL y la clave anon de tu proyecto.
         </p>
       </div>
